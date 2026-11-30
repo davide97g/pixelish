@@ -1,0 +1,6 @@
+{
+  "project": "davide97g/pixelish",
+  "channel": "html5",
+  "build": "mkdir -p build/web && godot --headless --path . --export-release Web build/web/index.html",
+  "dist": "build/web"
+}

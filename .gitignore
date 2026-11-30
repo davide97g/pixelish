@@ -1,0 +1,6 @@
+.godot/
+build/
+itch/out/
+tools/raw/log-*.txt
+*.tmp
+.DS_Store
