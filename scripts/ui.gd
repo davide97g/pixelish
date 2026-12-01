@@ -219,7 +219,8 @@ func _build_title() -> void:
 	total_label.position = Vector2(700, 488)
 	total_label.size = Vector2(248, 40)
 	title.add_child(total_label)
-	hint = _label("Spazio, freccia su, clic o tocco: salta. Tieni premuto per saltare di fila.", 8, Color.WHITE, 6)
+	var hint_text := "Tocca lo schermo per saltare, tieni premuto per saltare di fila." if DisplayServer.is_touchscreen_available() else "Spazio, freccia su, clic o tocco: salta. Tieni premuto per saltare di fila."
+	hint = _label(hint_text, 8, Color.WHITE, 6)
 	_center(hint, Vector2(480, 140), Vector2(900, 16))
 	title.add_child(hint)
 
