@@ -59,7 +59,7 @@ var fx: Node2D
 
 
 func _ready() -> void:
-	font = load("res://assets/fonts/PixelOperator8.ttf")
+	font = load("res://assets/fonts/LilitaOne-Regular.ttf")
 	var bgl := CanvasLayer.new()
 	bgl.layer = -5
 	add_child(bgl)
@@ -119,16 +119,16 @@ func _skip_to(x: float) -> void:
 
 func _make_textures() -> void:
 	var s := G.skin_def()
-	tex["block"] = Art.tex(Art.BLOCK, Art.tones(def["block"]))
-	tex["spike"] = Art.tex(Art.SPIKE, Art.tones(def["spike"]))
-	tex["orb"] = Art.tex(Art.ORB, Art.tones(def["accent"]))
-	tex["pad"] = Art.tex(Art.PAD, Art.tones(def["accent"]))
-	tex["coin"] = Art.tex(Art.COIN, Art.tones(Color("ffd23f")))
-	tex["coin_old"] = Art.tex(Art.COIN, Art.tones(Color("b9c3ff")))
-	tex["ground"] = Art.tex(Art.GROUND, Art.tones(def["ground"]))
-	tex["ceil"] = Art.tex(Art.BLOCK, Art.tones(Color(def["block"]).darkened(0.25)))
-	tex["hero"] = Art.tex(Art.HERO, Art.hero_pal(s["a"], s["b"]))
-	tex["rocket"] = Art.tex(Art.ROCKET, Art.rocket_pal(s["a"], s["b"]))
+	tex["block"] = Art.block(def["block"])
+	tex["spike"] = Art.spike(def["spike"])
+	tex["orb"] = Art.orb(def["accent"])
+	tex["pad"] = Art.pad(def["accent"])
+	tex["coin"] = Art.coin(Color("ffc83d"))
+	tex["coin_old"] = Art.coin(Color("9aa8ff"))
+	tex["ground"] = Art.ground(def["ground"], def["neon"])
+	tex["ceil"] = Art.block(def["block"])
+	tex["hero"] = Art.hero(s["id"])
+	tex["rocket"] = Art.rocket(s["a"], s["b"])
 
 
 func _restart() -> void:
@@ -555,10 +555,10 @@ func _draw() -> void:
 	var c1 := c0 + 34
 	var ground: Color = def["ground"]
 	# pavimento
-	draw_rect(Rect2(c0 * TS, 0, (c1 - c0) * TS, 600), ground.darkened(0.25))
+	draw_rect(Rect2(c0 * TS, 0, (c1 - c0) * TS, 600), ground.darkened(0.3))
 	for c in range(c0, c1):
 		draw_texture_rect(tex["ground"], Rect2(c * TS, 0, TS, TS), false)
-	draw_rect(Rect2(c0 * TS, -2, (c1 - c0) * TS, 2 + 2 * pulse), Color(1, 1, 1, 0.55 + 0.45 * pulse))
+	draw_rect(Rect2(c0 * TS, -2, (c1 - c0) * TS, 2 + 2 * pulse), Color(def["neon"]).lightened(0.3 * pulse))
 	# onde degli atterraggi a tempo: due lame di luce che corrono via dai piedi
 	for wv in _waves:
 		var k: float = 1.0 - float(wv[2]) / 0.5
@@ -574,7 +574,7 @@ func _draw() -> void:
 	for c in range(c0, c1):
 		var ce := lv.ceil_at(float(c) + 0.5)
 		if ce < 1e8:
-			draw_rect(Rect2(c * TS, -ce * TS - 600, TS, 600 - TS), Color(def["block"]).darkened(0.45))
+			draw_rect(Rect2(c * TS, -ce * TS - 600, TS, 600 - TS), Color(def["ground"]))
 			draw_texture_rect(tex["ceil"], Rect2(c * TS, -(ce + 1) * TS, TS, TS), false)
 			draw_rect(Rect2(c * TS, -ce * TS, TS, 2), Color(1, 1, 1, 0.4 + 0.4 * pulse))
 	# portali
@@ -597,7 +597,7 @@ func _draw() -> void:
 					if def["id"] == "turbo":
 						tint = Color.from_hsv(fposmod(c * 0.012 + r * 0.03, 1.0), 0.35, 1.0)
 					draw_texture_rect(tex["block"], Rect2(pos, Vector2(TS, TS)), false, tint)
-					draw_rect(Rect2(pos + Vector2(4, 4), Vector2(TS - 8, TS - 8)), glow, false, 2.0)
+					draw_rect(Rect2(pos + Vector2(7, 7), Vector2(TS - 14, TS - 14)), glow, false, 1.5)
 				"^":
 					draw_texture_rect(tex["spike"], Rect2(pos, Vector2(TS, TS)), false)
 				"v":
@@ -713,8 +713,8 @@ func _draw_hero() -> void:
 		draw_set_transform(center, r, Vector2(1, float(sim.grav) * -1.0 * -1.0))
 		var flip := 1.0 if sim.grav > 0 else -1.0
 		draw_set_transform(center, r, Vector2(1, flip))
-		draw_texture_rect(tex["rocket"], Rect2(Vector2(-26, -14), Vector2(48, 32)), false)
-		draw_texture_rect(tex["hero"], Rect2(Vector2(-10, -26), Vector2(20, 20)), false)
+		draw_texture_rect(tex["hero"], Rect2(Vector2(-12, -26), Vector2(22, 22)), false)
+		draw_texture_rect(tex["rocket"], Rect2(Vector2(-28, -16), Vector2(56, 35)), false)
 		# fiamma
 		var fl := 8.0 + 8.0 * (1.0 if _input_now() else 0.3) + randf() * 6.0
 		draw_rect(Rect2(Vector2(-26 - fl, 4), Vector2(fl, 8)), Color("ffd23f"))
@@ -723,8 +723,8 @@ func _draw_hero() -> void:
 		return
 	var sq := squash
 	draw_set_transform(center, r, sq)
-	draw_rect(Rect2(Vector2(-18, -18), Vector2(36, 36)), Color(sk["a"], 0.25 + 0.2 * beat_pulse()))
-	draw_texture_rect(tex["hero"], Rect2(Vector2(-16, -16), Vector2(32, 32)), false)
+	draw_circle(Vector2.ZERO, 26.0 + 4.0 * beat_pulse(), Color(sk["a"], 0.14 + 0.14 * beat_pulse()))
+	draw_texture_rect(tex["hero"], Rect2(Vector2(-20, -20), Vector2(40, 40)), false)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -754,58 +754,69 @@ func _draw_bg() -> void:
 				sc + Vector2(cos(a0 + 0.2), sin(a0 + 0.2)) * 1200.0]), rc)
 	var cx := cam.x * TS
 	var cy := cam.y * TS
-	# sole a pixel con le righe
-	var sun_c := Vector2(700, 170 + cy * 0.05)
-	var rad := 84.0 + 6.0 * pulse
-	var sun_col: Color = bot.lightened(0.55)
-	var q := 8.0
+	var neon: Color = def["neon"]
+	var acc: Color = def["accent"]
+	# stelle che brillano a tempo
+	for i in 60:
+		var sx := fposmod(i * 157.3 - cx * 0.02, 980.0) - 10.0
+		var sy := fposmod(i * 61.7, 300.0)
+		var tw := 0.35 + 0.65 * absf(sin(_beat_t * 0.7 + i * 1.7))
+		var ss := 2.0 if i % 5 else 3.0 + 2.0 * pulse
+		bg.draw_rect(Rect2(sx, sy, ss, ss), Color(1, 1, 1, 0.55 * tw))
+	# sole synthwave: righe dal giallo al rosa, tagli sempre più larghi verso il basso
+	var sun_c := Vector2(700, 200 + cy * 0.05)
+	var rad := 110.0 + 6.0 * pulse
+	bg.draw_circle(sun_c, rad * 1.45, Color(neon, 0.10 + 0.06 * pulse))
+	bg.draw_circle(sun_c, rad * 1.2, Color(neon, 0.12))
 	var yy := -rad
+	var q := 4.0
 	while yy < rad:
-		var hw := sqrt(maxf(0.0, rad * rad - (yy + q * 0.5) * (yy + q * 0.5)))
-		hw = floorf(hw / q) * q
-		var stripe := yy > 10.0 and int((yy - 10.0) / q) % 3 == 0
-		if not stripe:
-			bg.draw_rect(Rect2(sun_c + Vector2(-hw, yy), Vector2(hw * 2.0, q)), sun_col)
+		var k := (yy + rad) / (2.0 * rad)
+		var cut := k > 0.5 and fposmod(yy - _beat_t * 12.0, 22.0) < (k - 0.5) * 22.0
+		if not cut:
+			var hw := sqrt(maxf(0.0, rad * rad - (yy + q * 0.5) * (yy + q * 0.5)))
+			bg.draw_rect(Rect2(sun_c + Vector2(-hw, yy), Vector2(hw * 2.0, q)), Color("ffe45c").lerp(Color("ff3d8b"), k))
 		yy += q
-	# nuvole a pixel (lontane)
+	# montagne lontane, dietro la città con il filo al neon
+	var near: Color = top.lerp(bot, 0.6).darkened(0.35)
+	var w2 := 200.0
+	var off2 := fposmod(cx * 0.08, w2)
+	var b2 := int(floor(cx * 0.08 / w2))
+	var gy2 := 400.0 + cy * 0.08
 	for i in 7:
-		var px := fposmod(i * 263.0 - cx * 0.06 - _beat_t * 6.0, 1300.0) - 170.0
-		var py := 50.0 + float((i * 71) % 170)
-		_cloud(Vector2(px, py), 1.0 + float(i % 3) * 0.5, Color(1, 1, 1, 0.55))
-	# skyline lontano a blocchi
-	var far: Color = top.lerp(bot, 0.7).darkened(0.08)
-	far.a = 0.55
-	var w := 48.0
+		var idx := b2 + i
+		var hh := 110.0 + float(absi((idx * 4271) % 97))
+		var x0 := i * w2 - off2 - 60.0
+		var tri := PackedVector2Array([Vector2(x0, gy2 + 200), Vector2(x0, gy2), Vector2(x0 + w2 * 0.5, gy2 - hh), Vector2(x0 + w2, gy2), Vector2(x0 + w2, gy2 + 200)])
+		bg.draw_colored_polygon(tri, near)
+		bg.draw_polyline(PackedVector2Array([Vector2(x0, gy2), Vector2(x0 + w2 * 0.5, gy2 - hh), Vector2(x0 + w2, gy2)]), Color(neon, 0.5), 3.0)
+	# città lontana: sagome scure, finestre al neon, filo luminoso sul tetto
+	var far: Color = top.lerp(bot, 0.45).darkened(0.45)
+	var w := 52.0
 	var off := fposmod(cx * 0.15, w)
 	var base_i := int(floor(cx * 0.15 / w))
-	for i in 22:
+	for i in 21:
 		var idx := base_i + i
-		var h := 60.0 + float(absi((idx * 7919) % 97)) * 1.6
+		var h := 70.0 + float(absi((idx * 7919) % 97)) * 1.7
 		var x := i * w - off
-		var gy := 400.0 + cy * 0.12
-		bg.draw_rect(Rect2(x, gy - h, w - 4, h + 200), far)
-		# finestre
-		for wy in range(int(h / 16.0) - 1):
-			if (idx + wy) % 3 == 0:
-				bg.draw_rect(Rect2(x + 12, gy - h + 10 + wy * 16, 8, 8), Color(1, 1, 1, 0.18 + 0.25 * pulse))
-	# colline vicine a gradini
-	var near: Color = bot.darkened(0.12)
-	near.a = 0.7
-	var w2 := 32.0
-	var off2 := fposmod(cx * 0.35, w2)
-	var b2 := int(floor(cx * 0.35 / w2))
-	for i in 32:
-		var idx := b2 + i
-		var h := 40.0 + 30.0 * sin(idx * 0.35) + 20.0 * sin(idx * 0.9 + 1.0)
-		h = floorf(h / 8.0) * 8.0
-		var gy := 430.0 + cy * 0.25
-		bg.draw_rect(Rect2(i * w2 - off2, gy - h, w2, h + 200), near)
-	# quadratini che fluttuano e pulsano a tempo
-	for i in 26:
-		var sx := fposmod(i * 137.0 - cx * (0.25 + 0.03 * (i % 4)), 1100.0) - 70.0
-		var sy := fposmod(i * 89.0 + sin(_beat_t + i) * 10.0, 380.0) + 20.0
-		var s := (8.0 + float(i % 3) * 4.0) * (1.0 + 0.35 * pulse)
-		bg.draw_rect(Rect2(sx, sy, s, s), Color(1, 1, 1, 0.16 + 0.12 * pulse))
+		var gy := 410.0 + cy * 0.12
+		bg.draw_rect(Rect2(x, gy - h, w - 6, h + 200), far)
+		bg.draw_rect(Rect2(x, gy - h, w - 6, 3), Color(neon, 0.55))
+		for wy in range(int(h / 18.0) - 1):
+			for wx in 2:
+				if (idx * 3 + wy * 5 + wx) % 4 == 0:
+					bg.draw_rect(Rect2(x + 9 + wx * 18, gy - h + 12 + wy * 18, 9, 7), Color(acc if (idx + wy) % 3 else neon, 0.35 + 0.4 * pulse))
+	# quadrati al neon che girano e pulsano a tempo
+	for i in 16:
+		var sx := fposmod(i * 211.0 - cx * (0.22 + 0.04 * (i % 4)), 1100.0) - 70.0
+		var sy := fposmod(i * 97.0 + sin(_beat_t + i) * 10.0, 330.0) + 30.0
+		var sz := (10.0 + float(i % 3) * 7.0) * (1.0 + 0.3 * pulse)
+		var ang := _beat_t * (0.6 + 0.2 * (i % 3)) + i
+		var pts := PackedVector2Array()
+		for k in 5:
+			var a := ang + k * TAU / 4.0
+			pts.append(Vector2(sx, sy) + Vector2(cos(a), sin(a)) * sz)
+		bg.draw_polyline(pts, Color(acc if i % 2 else neon, 0.35 + 0.3 * pulse), 3.0)
 
 
 func _cloud(p: Vector2, s: float, c: Color) -> void:

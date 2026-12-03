@@ -13,8 +13,11 @@ signal next_pressed()
 signal checkpoint(add: bool)
 signal pause_pressed()
 
-const INK := Color("1d1530")
-const PAPER := Color("fff8ee")
+const INK := Color("120826")     # contorni e ombre
+const PAPER := Color("24104d")   # pannelli
+const TEXT := Color("fff8ee")
+const PINK := Color("ff4fd8")
+const VIOLET := Color("7b5cff")
 
 var font: Font
 var root: Control
@@ -56,9 +59,9 @@ var coin_off: Texture2D
 
 func _ready() -> void:
 	layer = 10
-	font = load("res://assets/fonts/PixelOperator8.ttf")
-	coin_tex = Art.tex(Art.COIN, Art.tones(Color("ffd23f")))
-	coin_off = Art.tex(Art.COIN, Art.tones(Color("8a83a8")))
+	font = load("res://assets/fonts/LilitaOne-Regular.ttf")
+	coin_tex = Art.coin(Color("ffc83d"))
+	coin_off = Art.coin(Color("6a5f9a"))
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -73,50 +76,66 @@ func _ready() -> void:
 
 
 # --- Tema -------------------------------------------------------------------------------------------------
-func _box(bg: Color, border := INK, bw := 4, shadow := 6) -> StyleBoxFlat:
+## Stile adesivo al neon: pannelli scuri col bordo al neon, bottoni arrotondati con l'ombra piena, Lilita One.
+func _box(bg: Color, border := INK, bw := 4, shadow := 6, radius := 12) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
 	s.border_color = border
 	s.set_border_width_all(bw)
-	s.shadow_color = Color(INK, 0.85)
+	s.set_corner_radius_all(radius)
+	s.shadow_color = Color(INK, 0.9)
 	s.shadow_size = 1
-	s.shadow_offset = Vector2(shadow, shadow)
+	s.shadow_offset = Vector2(0, shadow)
 	s.content_margin_left = 16
 	s.content_margin_right = 16
-	s.content_margin_top = 10
+	s.content_margin_top = 8
 	s.content_margin_bottom = 10
-	s.anti_aliasing = false
+	s.anti_aliasing = true
 	return s
 
 
 func _theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = font
-	t.default_font_size = 16
-	t.set_stylebox("normal", "Button", _box(PAPER))
-	t.set_stylebox("hover", "Button", _box(Color("fff36b")))
-	t.set_stylebox("pressed", "Button", _box(Color("ffd23f"), INK, 4, 2))
-	# solo il bordo rosa: con l'ombra il riquadro trasparente riempiva di scuro il bottone selezionato
-	var focus := _box(Color(0, 0, 0, 0), Color("ff4f8b"), 4, 0)
+	t.default_font_size = 18
+	t.set_stylebox("normal", "Button", _box(PAPER.lightened(0.08), VIOLET, 4))
+	t.set_stylebox("hover", "Button", _box(PAPER.lightened(0.2), PINK, 4))
+	t.set_stylebox("pressed", "Button", _box(PAPER.lightened(0.2), PINK, 4, 2))
+	t.set_stylebox("hover_pressed", "Button", _box(PAPER.lightened(0.2), PINK, 4, 2))
+	# solo il bordo: con l'ombra il riquadro trasparente riempiva di scuro il bottone selezionato
+	var focus := _box(Color(0, 0, 0, 0), Color("fff35c"), 4, 0, 14)
 	focus.shadow_size = 0
 	focus.draw_center = false
+	focus.expand_margin_left = 3
+	focus.expand_margin_right = 3
+	focus.expand_margin_top = 3
+	focus.expand_margin_bottom = 3
 	t.set_stylebox("focus", "Button", focus)
-	t.set_stylebox("disabled", "Button", _box(Color("d8d0e8")))
-	t.set_color("font_color", "Button", INK)
-	t.set_color("font_hover_color", "Button", INK)
-	t.set_color("font_pressed_color", "Button", INK)
-	t.set_color("font_focus_color", "Button", INK)
+	t.set_stylebox("disabled", "Button", _box(PAPER, Color("4a3a7a")))
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		t.set_color(k, "Button", TEXT)
 	t.set_color("font_disabled_color", "Button", Color("8a83a8"))
-	t.set_stylebox("panel", "PanelContainer", _box(PAPER, INK, 4, 8))
-	t.set_color("font_color", "Label", INK)
-	t.set_stylebox("slider", "HSlider", _box(Color("d8d0e8"), INK, 2, 0))
+	t.set_color("font_outline_color", "Button", INK)
+	t.set_constant("outline_size", "Button", 6)
+	t.set_stylebox("panel", "PanelContainer", _box(PAPER, PINK, 5, 8, 18))
+	t.set_color("font_color", "Label", TEXT)
+	t.set_stylebox("slider", "HSlider", _box(Color("3a2470"), VIOLET, 2, 0, 6))
+	t.set_stylebox("normal", "LineEdit", _box(Color("140a30"), VIOLET, 3, 0, 8))
+	t.set_stylebox("focus", "LineEdit", _box(Color(0, 0, 0, 0), Color("fff35c"), 3, 0, 8))
+	t.set_color("font_color", "LineEdit", TEXT)
+	t.set_color("font_placeholder_color", "LineEdit", Color("8a7fb8"))
 	return t
 
 
-func _label(text: String, size := 16, col := INK, outline := 0) -> Label:
+## Le dimensioni pensate per il font a pixel, tradotte per Lilita One.
+static func _fs(size: int) -> int:
+	return {8: 14, 16: 19, 32: 36, 40: 44, 72: 80}.get(size, size)
+
+
+func _label(text: String, size := 16, col := TEXT, outline := 0) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", _fs(size))
 	l.add_theme_color_override("font_color", col)
 	if outline > 0:
 		l.add_theme_constant_override("outline_size", outline)
@@ -129,13 +148,16 @@ func _label(text: String, size := 16, col := INK, outline := 0) -> Label:
 func _button(text: String, size := 16, cb: Callable = Callable(), bg := PAPER) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_font_size_override("font_size", _fs(size))
 	if bg != PAPER:
-		# tutti gli stati col colore del bottone: il testo scuro resta leggibile anche selezionato
-		b.add_theme_stylebox_override("normal", _box(bg))
-		b.add_theme_stylebox_override("hover", _box(bg.lightened(0.3)))
+		# bottone colorato: pieno al neon, contorno scuro, testo scuro (leggibile anche selezionato)
+		b.add_theme_stylebox_override("normal", _box(bg, INK, 4))
+		b.add_theme_stylebox_override("hover", _box(bg.lightened(0.25), INK, 4))
 		b.add_theme_stylebox_override("hover_pressed", _box(bg.darkened(0.1), INK, 4, 2))
 		b.add_theme_stylebox_override("pressed", _box(bg.darkened(0.1), INK, 4, 2))
+		for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			b.add_theme_color_override(k, INK)
+		b.add_theme_constant_override("outline_size", 0)
 	if cb.is_valid():
 		b.pressed.connect(func():
 			Sfx.play("ui2")
@@ -187,6 +209,7 @@ func _build_title() -> void:
 		tr.texture = coin_off
 		tr.custom_minimum_size = Vector2(24, 24)
 		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ch.add_child(tr)
 		card_coins.append(tr)
 
@@ -198,10 +221,10 @@ func _build_title() -> void:
 	title.add_child(right)
 
 	play_btn = _button("GIOCA", 32, func(): play_pressed.emit(false), Color("3df0b8"))
-	_center(play_btn, Vector2(400, 322), Vector2(220, 64))
+	_center(play_btn, Vector2(400, 348), Vector2(220, 64))
 	title.add_child(play_btn)
 	var pr := _button("PRATICA", 16, func(): play_pressed.emit(true))
-	_center(pr, Vector2(600, 322), Vector2(150, 64))
+	_center(pr, Vector2(600, 348), Vector2(150, 64))
 	title.add_child(pr)
 
 	var sk := HBoxContainer.new()
@@ -213,6 +236,7 @@ func _build_title() -> void:
 	skin_prev = TextureRect.new()
 	skin_prev.custom_minimum_size = Vector2(40, 40)
 	skin_prev.stretch_mode = TextureRect.STRETCH_SCALE
+	skin_prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	skin_prev.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sk.add_child(skin_prev)
 	skin_label = _label("", 16, Color.WHITE, 8)
@@ -268,7 +292,7 @@ func refresh_title() -> void:
 	for i in 3:
 		(card_coins[i] as TextureRect).texture = coin_tex if p["coins"][i] else coin_off
 	var s := G.skin_def()
-	skin_prev.texture = Art.tex(Art.HERO, Art.hero_pal(s["a"], s["b"]))
+	skin_prev.texture = Art.hero(s["id"])
 	var locked := 0
 	for k in G.SKINS:
 		if not G.skin_unlocked(k):
@@ -383,11 +407,12 @@ func _build_done() -> void:
 		tr.texture = coin_off
 		tr.custom_minimum_size = Vector2(40, 40)
 		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ch.add_child(tr)
 		done_coins.append(tr)
-	rank_label = _label("", 8, Color("8a83a8"))
+	rank_label = _label("", 8, Color("b9a8ff"))
 	v.add_child(rank_label)
-	board_label = _label("", 16, INK)
+	board_label = _label("", 16, TEXT)
 	v.add_child(board_label)
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER

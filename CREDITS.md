@@ -2,9 +2,10 @@
 
 | Asset | Autore | Licenza |
 |---|---|---|
+| Lilita One (font) | Juan Montoreano | SIL OFL 1.1 (`assets/fonts/LICENSE-LilitaOne.txt`) |
 | Pixel Operator 8 (font) | Jayvee Enaguas (HarvettFox96), https://notabug.org/HarvettFox96/ttf-pixeloperator | CC0 (`assets/fonts/LICENSE-PixelOperator.txt`) |
 
-Tutto il resto è fatto nel codice: sprite (`scripts/art.gd`), sfondo ed effetti (`scripts/game.gd`), musica
+Tutto il resto è fatto nel codice: sprite vettoriali in SVG scritti nel codice (`scripts/art.gd`), sfondo ed effetti (`scripts/game.gd`), musica
 (`tools/music.py` -> `assets/audio/*.ogg`), effetti sonori (`scripts/sfx.gd`), livelli (`scripts/levels.gd`).
 Nessun campione o immagine esterna.
 

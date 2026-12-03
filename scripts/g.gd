@@ -6,14 +6,14 @@ const SAVE_PATH := "user://pixelish.save"
 # --- Livelli (geometria in scripts/levels.gd, musica in tools/music.py) --------------------------------------
 const LEVELS := [
 	{"id": "pop", "name": "Pixel Pop", "bpm": 128.0, "diff": "Facile", "stars": 1,
-		"sky": [Color("ff9ad5"), Color("ffd3a8")], "block": Color("35e0b4"), "spike": Color("ff4f8b"),
-		"ground": Color("7b5cff"), "accent": Color("fff36b")},
+		"sky": [Color("22074f"), Color("7d1a9e")], "block": Color("33f0ff"), "spike": Color("ff3d8b"),
+		"ground": Color("170630"), "accent": Color("fff35c"), "neon": Color("ff4fd8")},
 	{"id": "gelato", "name": "Gelato al Neon", "bpm": 140.0, "diff": "Medio", "stars": 2,
-		"sky": [Color("ffb04d"), Color("ff6fb5")], "block": Color("8f5bff"), "spike": Color("1fd8ff"),
-		"ground": Color("ff3f7a"), "accent": Color("b6ff5c")},
+		"sky": [Color("061238"), Color("1b5bb0")], "block": Color("b46bff"), "spike": Color("b6ff3d"),
+		"ground": Color("08102e"), "accent": Color("ff5ce1"), "neon": Color("3dd8ff")},
 	{"id": "turbo", "name": "Turbo Arcobaleno", "bpm": 160.0, "diff": "Difficile", "stars": 3,
-		"sky": [Color("5ad1ff"), Color("b78bff")], "block": Color("ff7a3d"), "spike": Color("fff14d"),
-		"ground": Color("2d6bff"), "accent": Color("ff5ce1")},
+		"sky": [Color("2a0533"), Color("b3174f")], "block": Color("ff8a1f"), "spike": Color("fff14d"),
+		"ground": Color("1d0626"), "accent": Color("3dfff0"), "neon": Color("ff5ce1")},
 ]
 
 # --- Skin del pixel: si sbloccano con le monete ------------------------------------------------------------

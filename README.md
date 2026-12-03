@@ -53,9 +53,11 @@ si salta a tempo. Livelli, musica, grafica e nomi originali. Godot 4.7, GDScript
 - **Bot** (`scripts/bot.gd`): ogni 1/30 s cerca in profondità, clonando la fisica, una sequenza tieni/lascia che
   sopravviva per 16 colonne (e passi sulle monete). `tools/validate.gd` gli fa giocare tutti i livelli e registra i
   replay in `assets/demo/`, usati dal titolo e dalle catture.
-- **Grafica** (`scripts/game.gd`, `scripts/art.gd`): sprite 8x8 scritti come stringhe e colorati con la tavolozza del
-  livello, disegnati a 4x con filtro nearest; sfondo con sole a righe, città a blocchi e colline in parallasse,
-  nuvole e quadratini che pulsano a tempo; scia, polvere, anelli, esplosione di pixel, coriandoli.
+- **Grafica** (`scripts/game.gd`, `scripts/art.gd`): stile adesivo al neon, ogni sprite è un SVG scritto nel codice
+  (contorno scuro spesso, bordo al neon, gradiente, riflesso) rasterizzato ad alta risoluzione con le mipmap. Sette
+  personaggi originali, uno per skin; blocchi, punte, bolle, molle, monete e razzo. Sfondo di notte: stelle, sole
+  synthwave a righe, montagne e città al neon in parallasse, quadrati al neon che girano a tempo. Interfaccia scura
+  col bordo al neon, font Lilita One. Foglio di controllo: `godot --headless --path . --script tools/art_sheet.gd`.
 - **Musica** generata da `tools/music.py` (numpy + scipy, niente campioni, 44,1 kHz stereo): supersaw, basso in
   levare, piano rave, campanelle, cassa (distorta nel turbo), rullate, riser, impatti e piatti, riverbero e delay
   ping-pong, sidechain. Le sezioni le legge da `scripts/levels.gd`: se cambi un livello, rigenera la musica. In gioco
