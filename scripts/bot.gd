@@ -73,7 +73,7 @@ func _search(sim: Sim, a: bool, target: float, depth: int, coins: bool) -> bool:
 		coins = false  # moneta presa: ora basta sopravvivere
 	if s.x >= target:
 		return not coins
-	var key := "%d|%d|%d|%d|%s|%d|%d|%d|%d" % [depth, int(round(s.y * (6.0 if s.mode == "razzo" else 64.0))), int(round(s.vy * (0.6 if s.mode == "razzo" else 8.0))), s.grav,
+	var key := "%d|%d|%d|%d|%d|%s|%d|%d|%d|%d" % [int(s.air_jump), depth, int(round(s.y * (6.0 if s.mode == "razzo" else 64.0))), int(round(s.vy * (0.6 if s.mode == "razzo" else 8.0))), s.grav,
 		s.mode, int(s.grounded), int(a), s.used.size(), _coins(s)]
 	if _visited.has(key):
 		return false

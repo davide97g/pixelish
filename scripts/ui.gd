@@ -96,7 +96,11 @@ func _theme() -> Theme:
 	t.set_stylebox("normal", "Button", _box(PAPER))
 	t.set_stylebox("hover", "Button", _box(Color("fff36b")))
 	t.set_stylebox("pressed", "Button", _box(Color("ffd23f"), INK, 4, 2))
-	t.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), Color("ff4f8b"), 4, 0))
+	# solo il bordo rosa: con l'ombra il riquadro trasparente riempiva di scuro il bottone selezionato
+	var focus := _box(Color(0, 0, 0, 0), Color("ff4f8b"), 4, 0)
+	focus.shadow_size = 0
+	focus.draw_center = false
+	t.set_stylebox("focus", "Button", focus)
 	t.set_stylebox("disabled", "Button", _box(Color("d8d0e8")))
 	t.set_color("font_color", "Button", INK)
 	t.set_color("font_hover_color", "Button", INK)
@@ -127,7 +131,11 @@ func _button(text: String, size := 16, cb: Callable = Callable(), bg := PAPER) -
 	b.text = text
 	b.add_theme_font_size_override("font_size", size)
 	if bg != PAPER:
+		# tutti gli stati col colore del bottone: il testo scuro resta leggibile anche selezionato
 		b.add_theme_stylebox_override("normal", _box(bg))
+		b.add_theme_stylebox_override("hover", _box(bg.lightened(0.3)))
+		b.add_theme_stylebox_override("hover_pressed", _box(bg.darkened(0.1), INK, 4, 2))
+		b.add_theme_stylebox_override("pressed", _box(bg.darkened(0.1), INK, 4, 2))
 	if cb.is_valid():
 		b.pressed.connect(func():
 			Sfx.play("ui2")

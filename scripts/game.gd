@@ -139,6 +139,7 @@ func _restart() -> void:
 	else:
 		sim = Sim.new()
 		sim.setup(lv, bpm)
+		sim.double_jump = not (demo or use_bot or replay.size() > 0)
 		attempts += 1
 		if not demo and not G.bot:
 			G.lp(def["id"])["attempts"] = int(G.lp(def["id"])["attempts"]) + 1
@@ -247,6 +248,13 @@ func _events() -> void:
 				Sfx.play("jump", 0.6)
 				_burst(Vector2(sim.x, sim.y if sim.grav > 0 else sim.y + Sim.W), 6, Color(1, 1, 1, 0.8), 2.0, Vector2(-2.0, 1.5 * sim.grav))
 				squash = Vector2(0.8, 1.25)
+			"jump2":
+				jumps += 1
+				Sfx.play("jump", 0.7)
+				var foot2 := Vector2(sim.x + Sim.HW, sim.y if sim.grav > 0 else sim.y + Sim.W)
+				_ring(foot2, Color.WHITE)
+				_burst(foot2, 10, def["accent"], 4.0, Vector2(-2.0, -1.5 * sim.grav))
+				squash = Vector2(0.75, 1.3)
 			"land":
 				Sfx.play("land", 0.5)
 				var foot := Vector2(sim.x + Sim.HW, sim.y if sim.grav > 0 else sim.y + Sim.W)

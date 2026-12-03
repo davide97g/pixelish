@@ -28,6 +28,8 @@ var grav := 1
 var mode := "cube"
 var grounded := true
 var held := false
+var air_jump := true     # doppio salto: uno per volo, si ricarica a terra
+var double_jump := true  # spento per bot e replay (registrati senza)
 var buf := 0.0           # pressione appena fatta: le bolle la accettano per poco
 var dead := false
 var done := false
@@ -55,7 +57,7 @@ func clone() -> Sim:
 	s.lv = lv
 	s.vx = vx; s.g = g; s.v0 = v0; s.pad_v = pad_v; s.r_acc = r_acc; s.r_vmax = r_vmax; s.fall_max = fall_max
 	s.x = x; s.y = y; s.vy = vy; s.t = t; s.grav = grav; s.mode = mode; s.grounded = grounded
-	s.held = held; s.buf = buf; s.dead = dead; s.done = done; s.pi = pi
+	s.held = held; s.buf = buf; s.air_jump = air_jump; s.double_jump = double_jump; s.dead = dead; s.done = done; s.pi = pi
 	s.used = used.duplicate()
 	s.got = got.duplicate()
 	return s
@@ -90,9 +92,10 @@ func step(hold: bool) -> void:
 		pi += 1
 
 	if mode == "cube":
-		if grounded and hold:
+		if grounded and (hold or buf > 0.0):  # premuto poco prima di atterrare: salta appena tocca
 			vy = v0 * grav
 			grounded = false
+			buf = 0.0
 			_ev("jump")
 		vy -= g * grav * DT
 		vy = clampf(vy, -fall_max, fall_max)
@@ -124,7 +127,15 @@ func step(hold: bool) -> void:
 		grounded = false
 	elif grounded and not was_grounded:
 		_ev("land")
+	if grounded:
+		air_jump = true
 	_triggers()
+	# doppio salto: premuto in aria (se una bolla non l'ha già preso)
+	if mode == "cube" and pressed and buf > 0.0 and double_jump and not grounded and air_jump and not dead and not _orb_near():
+		air_jump = false
+		vy = v0 * grav
+		buf = 0.0
+		_ev("jump2")
 	if y > 40.0 or y < -4.0:
 		_die()
 	if x >= lv.end_x and not dead:
@@ -159,6 +170,16 @@ func _blocks() -> void:
 			else:
 				_die()
 				return
+
+
+## Una bolla appena davanti: la pressione resta per lei (vince sul doppio salto).
+func _orb_near() -> bool:
+	for c in range(int(floor(x)) - 1, int(floor(x)) + 3):
+		for r in range(int(floor(y)) - 2, int(floor(y + W)) + 2):
+			var k := Vector2i(c, r)
+			if lv.cells.get(k, "") == "o" and not used.has(k):
+				return true
+	return false
 
 
 func _triggers() -> void:

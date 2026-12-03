@@ -14,6 +14,7 @@ func _init() -> void:
 		var lv := Levels.build(id)
 		var sim := Sim.new()
 		sim.setup(lv, bpms[id])
+		sim.double_jump = false
 		var bot := Bot.new()
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("horizon="):

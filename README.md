@@ -27,6 +27,8 @@ si salta a tempo. Livelli, musica, grafica e nomi originali. Godot 4.7, GDScript
   cassa. Sfondo, blocchi e linea del pavimento pulsano a tempo.
 - **Monete**: 3 per livello, sulle traiettorie più rischiose. Sbloccano 6 skin del pixel (Fragola, Limone,
   Mirtillo, Arancia, Nuvola, Arcobaleno).
+- **Doppio salto**: premi di nuovo in aria per un secondo salto (uno per volo, si ricarica a terra); vicino a una
+  bolla la pressione va alla bolla. Bot e replay del titolo giocano senza.
 - **Pratica**: checkpoint automatici ogni due battute (Z ne mette uno, X toglie l'ultimo), si riparte da lì con la
   musica allineata.
 - **Titolo animato**: dietro il menu il pixel gioca da solo il livello scelto (replay registrato dal bot).
