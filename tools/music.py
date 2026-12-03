@@ -10,10 +10,10 @@
 #     ritornello raddoppia all'ottava e l'arpeggio sale;
 #   - gravità rovesciata con musica 2: ponte (mezzo tempo, campanella un'ottava sopra);
 #   - ultima sezione: finale (pad e ritornello che si chiude sulla tonica).
-# Gli strati (kick, hats, bass, chords, arp, lead) restano separati: il gioco li somma e ci mette il filtro
-# "sott'acqua" in pausa e alla morte.
+# Il gioco carica il mix (l'arrangiamento è già nel brano) e ci mette il filtro "sott'acqua" in pausa e alla morte;
+# gli strati (kick, hats, bass, chords, arp, lead) restano in build/audio per ascoltarli.
 #
-# uv run --with numpy --with scipy python tools/music.py [livello]   ->  assets/audio/<livello>_<strato>.ogg
+# uv run --with numpy --with scipy python tools/music.py [livello]   ->  assets/audio/<livello>_mix.ogg
 import os
 import re
 import subprocess
@@ -617,12 +617,13 @@ def render(lid, level):
             w.setframerate(SR)
             w.writeframes((np.clip(x.T, -1, 1) * 32000).astype(np.int16).tobytes())
 
+    # strati separati solo per ascoltarli (build/audio); il gioco carica il mix
     for k in STEMS:
-        wav = os.path.join(TMP, f"{lid}_{k}.wav")
-        write(wav, S[k] * g)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "vorbis", "-strict", "-2", "-q:a", "5",
-                        os.path.join(OUT, f"{lid}_{k}.ogg")], check=True)
-    write(os.path.join(TMP, f"{lid}_mix.wav"), mix * g)
+        write(os.path.join(TMP, f"{lid}_{k}.wav"), S[k] * g)
+    wav = os.path.join(TMP, f"{lid}_mix.wav")
+    write(wav, mix * g)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "vorbis", "-strict", "-2", "-q:a", "5",
+                    os.path.join(OUT, f"{lid}_mix.ogg")], check=True)
     roles = [p["role"][0] for p in plan]
     print(lid, f"{nbars} battute, {total:.1f}s", "".join(roles))
 

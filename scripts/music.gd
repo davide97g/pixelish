@@ -1,25 +1,20 @@
 extends Node
 ## Musica. Ogni livello ha il suo brano (tools/music.py), lungo quanto il livello e scritto sulle sue sezioni
-## (intro, strofa, salita, drop, finale): 6 strati sincronizzati (AudioStreamSynchronized) che suonano tutti,
-## l'arrangiamento è già nel brano. Il gioco abbassa il volume in pausa e alla morte. Un filtro passa basso sul bus "Music" fa l'effetto
+## (intro, strofa, salita, drop, finale), un solo file già arrangiato (AudioStreamSynchronized resta per
+## poterci rimettere degli strati). Il gioco abbassa il volume in pausa e alla morte. Un filtro passa basso sul bus "Music" fa l'effetto
 ## "sott'acqua" in pausa e alla morte. Autoload "Music".
 
-const STEMS := ["kick", "hats", "bass", "chords", "arp", "lead"]
+const STEMS := ["mix"]
 # volume (0..1) di ogni strato per intensità 0..3
-const MIX := [
-	[0.0, 0.5, 0.0, 1.0, 0.6, 0.0],
-	[1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
-	[1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
-	[1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
-]
+const MIX := [[0.6], [1.0], [1.0], [1.0]]
 
 var player: AudioStreamPlayer
 var sync: AudioStreamSynchronized
 var level_id := ""
 var bpm := 128.0
 var loop_len := 30.0
-var cur := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-var target := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var cur := [0.0]
+var target := [0.0]
 var master := 1.0
 var master_target := 1.0
 var cutoff := 20000.0
