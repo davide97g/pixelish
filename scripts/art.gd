@@ -207,3 +207,28 @@ static func rocket(a: Color, b: Color) -> ImageTexture:
 	s += "<circle cx=\"86\" cy=\"46\" r=\"8\" fill=\"#7ff6ff\" stroke=\"%s\" stroke-width=\"4\"/>" % OUT
 	s += "<path d=\"M40 60 L52 76 L72 58\" fill=\"%s\" stroke=\"%s\" stroke-width=\"4\" stroke-linejoin=\"round\"/>" % [hx(a.darkened(0.15)), OUT]
 	return svg(s, 128, 80, 2.0)
+
+
+# --- Icone dell'interfaccia -------------------------------------------------------------------------------------
+static func star(c: Color) -> ImageTexture:
+	var b := "<path d=\"M32 5 L40 23 L60 24 L45 37 L50 58 L32 47 L14 58 L19 37 L4 24 L24 23 Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"5\" stroke-linejoin=\"round\"/>" % [hx(c), OUT]
+	b += "<path d=\"M27 21 L31 13\" stroke=\"#ffffff\" stroke-opacity=\"0.8\" stroke-width=\"4\" stroke-linecap=\"round\"/>"
+	return svg(b)
+
+
+static func play_icon() -> ImageTexture:
+	return svg("<path d=\"M20 10 L54 32 L20 54 Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"3\" stroke-linejoin=\"round\"/>" % [OUT, OUT])
+
+
+static func flag_icon() -> ImageTexture:
+	var b := "<path d=\"M18 58 V8\" stroke=\"#fff8ee\" stroke-width=\"6\" stroke-linecap=\"round\"/>"
+	b += "<path d=\"M20 10 H50 L42 21 L50 32 H20 Z\" fill=\"#3df0b8\" stroke=\"%s\" stroke-width=\"3.5\" stroke-linejoin=\"round\"/>" % OUT
+	return svg(b)
+
+
+static func gear_icon() -> ImageTexture:
+	var b := ""
+	for i in 8:
+		b += "<rect x=\"27\" y=\"4\" width=\"10\" height=\"14\" rx=\"3\" fill=\"#fff8ee\" transform=\"rotate(%d 32 32)\"/>" % (i * 45)
+	b += "<circle cx=\"32\" cy=\"32\" r=\"18\" fill=\"#fff8ee\"/><circle cx=\"32\" cy=\"32\" r=\"7\" fill=\"#24104d\"/>"
+	return svg(b)

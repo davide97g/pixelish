@@ -27,6 +27,17 @@ var pause_panel: Control
 var done_panel: Control
 var options_panel: Control
 var logo_letters: Array = []
+var card: Panel
+var card_num: Label
+var card_num_box: Panel
+var card_stars: Array = []
+var card_bars: Array = []
+var arrow_l: Button
+var arrow_r: Button
+var skin_next: Label
+var practice_title_btn: Button
+var _star_on: Texture2D
+var _star_off: Texture2D
 var card_name: Label
 var card_diff: Label
 var card_stats: Label
@@ -62,6 +73,8 @@ func _ready() -> void:
 	font = load("res://assets/fonts/LilitaOne-Regular.ttf")
 	coin_tex = Art.coin(Color("ffc83d"))
 	coin_off = Art.coin(Color("6a5f9a"))
+	_star_on = Art.star(Color("fff35c"))
+	_star_off = Art.star(Color("4a3a7a"))
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -179,85 +192,206 @@ func _build_title() -> void:
 	root.add_child(title)
 	var word := "PIXELISH"
 	for i in word.length():
-		var l := _label(word[i], 72, Color.from_hsv(fposmod(0.9 + i * 0.1, 1.0), 0.55, 1.0), 14)
+		var l := _label(word[i], 72, Color.from_hsv(fposmod(0.9 + i * 0.1, 1.0), 0.55, 1.0), 16)
 		l.size = Vector2(70, 90)
-		l.position = Vector2(480 - word.length() * 35 + i * 70, 22)
+		l.position = Vector2(480 - word.length() * 35 + i * 70, 14)
 		title.add_child(l)
 		logo_letters.append(l)
 	var sub := _label("corri a ritmo, salta sul tempo", 16, Color.WHITE, 8)
-	_center(sub, Vector2(480, 118), Vector2(600, 24))
+	_center(sub, Vector2(480, 108), Vector2(600, 24))
 	title.add_child(sub)
+	var hint_text := "Tocca per saltare, tieni premuto per saltare di fila, tocca in aria per il doppio salto." if DisplayServer.is_touchscreen_available() else "Spazio, freccia su o clic: salta. Tieni premuto per saltare di fila, premi in aria per il doppio salto."
+	hint = _label(hint_text, 8, Color("d9ccff"), 6)
+	_center(hint, Vector2(480, 132), Vector2(900, 18))
+	title.add_child(hint)
 
-	var card := PanelContainer.new()
-	_center(card, Vector2(480, 214), Vector2(440, 124))
+	# scheda del livello: numero, nome, stelle, monete, due barre (record e pratica)
+	card = Panel.new()
+	card.position = Vector2(240, 152)
+	card.size = Vector2(480, 172)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title.add_child(card)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	card.add_child(v)
-	card_name = _label("", 32)
-	v.add_child(card_name)
-	card_diff = _label("", 16, Color("ff4f8b"))
-	v.add_child(card_diff)
-	card_stats = _label("", 16)
-	v.add_child(card_stats)
-	var ch := HBoxContainer.new()
-	ch.alignment = BoxContainer.ALIGNMENT_CENTER
-	ch.add_theme_constant_override("separation", 10)
-	v.add_child(ch)
+	card_num = _label("1", 32, INK)
+	card_num_box = Panel.new()
+	card_num_box.position = Vector2(18, 18)
+	card_num_box.size = Vector2(64, 64)
+	card.add_child(card_num_box)
+	card_num.position = Vector2(0, 4)
+	card_num.size = Vector2(64, 56)
+	card_num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	card_num_box.add_child(card_num)
+	card_name = _label("", 32, TEXT, 8)
+	card_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card_name.position = Vector2(98, 10)
+	card_name.size = Vector2(250, 44)
+	card.add_child(card_name)
+	for i in 3:
+		var st := TextureRect.new()
+		st.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		st.stretch_mode = TextureRect.STRETCH_SCALE
+		st.position = Vector2(100 + i * 26, 56)
+		st.size = Vector2(24, 24)
+		card.add_child(st)
+		card_stars.append(st)
+	card_diff = _label("", 16, PINK, 6)
+	card_diff.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card_diff.position = Vector2(184, 54)
+	card_diff.size = Vector2(160, 28)
+	card.add_child(card_diff)
 	for i in 3:
 		var tr := TextureRect.new()
 		tr.texture = coin_off
-		tr.custom_minimum_size = Vector2(24, 24)
-		tr.stretch_mode = TextureRect.STRETCH_SCALE
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ch.add_child(tr)
+		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		tr.position = Vector2(352 + i * 38, 18)
+		tr.size = Vector2(34, 34)
+		card.add_child(tr)
 		card_coins.append(tr)
+	card_stats = _label("", 8, Color("d9ccff"))
+	card_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	card_stats.position = Vector2(330, 56)
+	card_stats.size = Vector2(130, 24)
+	card.add_child(card_stats)
+	for k in 2:
+		var y := 96.0 + k * 36.0
+		var nm := _label("Record" if k == 0 else "Pratica", 16, TEXT, 6)
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		nm.position = Vector2(20, y - 4)
+		nm.size = Vector2(80, 28)
+		card.add_child(nm)
+		var back := Panel.new()
+		back.add_theme_stylebox_override("panel", _box(Color("120826"), Color("120826"), 3, 0, 10))
+		back.position = Vector2(104, y)
+		back.size = Vector2(290, 22)
+		card.add_child(back)
+		var fill := Panel.new()
+		fill.position = Vector2(107, y + 3)
+		fill.size = Vector2(0, 16)
+		card.add_child(fill)
+		var pc := _label("0%", 16, TEXT, 6)
+		pc.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		pc.position = Vector2(396, y - 4)
+		pc.size = Vector2(64, 28)
+		card.add_child(pc)
+		card_bars.append([fill, pc])
 
-	var left := _button("<", 32, func(): _shift_level(-1))
-	_center(left, Vector2(212, 214), Vector2(56, 64))
-	title.add_child(left)
-	var right := _button(">", 32, func(): _shift_level(1))
-	_center(right, Vector2(748, 214), Vector2(56, 64))
-	title.add_child(right)
+	arrow_l = _button("<", 32, func(): _shift_level(-1))
+	_center(arrow_l, Vector2(196, 238), Vector2(60, 60))
+	title.add_child(arrow_l)
+	arrow_r = _button(">", 32, func(): _shift_level(1))
+	_center(arrow_r, Vector2(764, 238), Vector2(60, 60))
+	title.add_child(arrow_r)
 
-	play_btn = _button("GIOCA", 32, func(): play_pressed.emit(false), Color("3df0b8"))
-	_center(play_btn, Vector2(400, 348), Vector2(220, 64))
+	# GIOCA: grande e tondo, pulsa sul tempo; PRATICA accanto, più piccolo
+	play_btn = _round_button(Art.play_icon(), 104, Color("3df0b8"), func(): play_pressed.emit(false))
+	_center(play_btn, Vector2(480, 392), Vector2(104, 104))
 	title.add_child(play_btn)
-	var pr := _button("PRATICA", 16, func(): play_pressed.emit(true))
-	_center(pr, Vector2(600, 348), Vector2(150, 64))
+	var pl := _label("GIOCA", 16, TEXT, 8)
+	_center(pl, Vector2(480, 458), Vector2(200, 26))
+	title.add_child(pl)
+	var pr := _round_button(Art.flag_icon(), 72, PAPER.lightened(0.08), func(): play_pressed.emit(true), VIOLET)
+	_center(pr, Vector2(612, 400), Vector2(72, 72))
 	title.add_child(pr)
+	var prl := _label("PRATICA", 8, TEXT, 6)
+	_center(prl, Vector2(612, 448), Vector2(120, 20))
+	title.add_child(prl)
+	practice_title_btn = pr
 
-	var sk := HBoxContainer.new()
-	sk.alignment = BoxContainer.ALIGNMENT_CENTER
-	sk.add_theme_constant_override("separation", 10)
-	_center(sk, Vector2(480, 508), Vector2(440, 48))
-	title.add_child(sk)
-	sk.add_child(_button("<", 16, func(): _shift_skin(-1)))
+	# garage: il pixel scelto, grande, che salta sul tempo
+	var gar := Panel.new()
+	gar.position = Vector2(14, 440)
+	gar.size = Vector2(316, 88)
+	gar.add_theme_stylebox_override("panel", _box(Color(PAPER, 0.92), VIOLET, 4, 6, 16))
+	gar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title.add_child(gar)
+	var sl := _button("<", 16, func(): _shift_skin(-1))
+	sl.position = Vector2(26, 462)
+	sl.size = Vector2(40, 44)
+	title.add_child(sl)
 	skin_prev = TextureRect.new()
-	skin_prev.custom_minimum_size = Vector2(40, 40)
-	skin_prev.stretch_mode = TextureRect.STRETCH_SCALE
 	skin_prev.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	skin_prev.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sk.add_child(skin_prev)
-	skin_label = _label("", 16, Color.WHITE, 8)
-	skin_label.custom_minimum_size = Vector2(220, 40)
-	skin_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	sk.add_child(skin_label)
-	sk.add_child(_button(">", 16, func(): _shift_skin(1)))
+	skin_prev.stretch_mode = TextureRect.STRETCH_SCALE
+	skin_prev.position = Vector2(76, 452)
+	skin_prev.size = Vector2(64, 64)
+	skin_prev.pivot_offset = Vector2(32, 64)
+	title.add_child(skin_prev)
+	skin_label = _label("", 16, TEXT, 6)
+	skin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	skin_label.position = Vector2(150, 452)
+	skin_label.size = Vector2(130, 28)
+	title.add_child(skin_label)
+	skin_next = _label("", 8, Color("d9ccff"))
+	skin_next.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	skin_next.position = Vector2(150, 480)
+	skin_next.size = Vector2(130, 36)
+	skin_next.autowrap_mode = TextServer.AUTOWRAP_WORD
+	title.add_child(skin_next)
+	var sr := _button(">", 16, func(): _shift_skin(1))
+	sr.position = Vector2(278, 462)
+	sr.size = Vector2(40, 44)
+	title.add_child(sr)
 
-	var opt := _button("Opzioni", 16, func(): show_screen("options"))
-	opt.position = Vector2(12, 490)
-	opt.size = Vector2(120, 38)
+	# monete e punti
+	var chips := Panel.new()
+	chips.position = Vector2(730, 440)
+	chips.size = Vector2(216, 88)
+	chips.add_theme_stylebox_override("panel", _box(Color(PAPER, 0.92), VIOLET, 4, 6, 16))
+	chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title.add_child(chips)
+	for k in 2:
+		var ic := TextureRect.new()
+		ic.texture = coin_tex if k == 0 else Art.star(Color("fff35c"))
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_SCALE
+		ic.position = Vector2(18, 10 + k * 36)
+		ic.size = Vector2(30, 30)
+		chips.add_child(ic)
+	total_label = _label("", 16, TEXT, 6)
+	total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	total_label.position = Vector2(58, 8)
+	total_label.size = Vector2(150, 72)
+	total_label.add_theme_constant_override("line_spacing", 6)
+	chips.add_child(total_label)
+
+	var opt := _round_button(Art.gear_icon(), 52, PAPER.lightened(0.08), func(): show_screen("options"), VIOLET)
+	opt.position = Vector2(14, 14)
+	opt.size = Vector2(52, 52)
 	title.add_child(opt)
-	total_label = _label("", 16, Color.WHITE, 8)
-	total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	total_label.position = Vector2(700, 488)
-	total_label.size = Vector2(248, 40)
-	title.add_child(total_label)
-	var hint_text := "Tocca lo schermo per saltare, tieni premuto per saltare di fila." if DisplayServer.is_touchscreen_available() else "Spazio, freccia su, clic o tocco: salta. Tieni premuto per saltare di fila."
-	hint = _label(hint_text, 8, Color.WHITE, 6)
-	_center(hint, Vector2(480, 140), Vector2(900, 16))
-	title.add_child(hint)
+
+
+## Bottone tondo con un'icona (GIOCA, PRATICA, opzioni).
+func _round_button(icon: Texture2D, d: float, bg: Color, cb: Callable, border := INK) -> Button:
+	var b := Button.new()
+	b.icon = icon
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	var r := int(d / 2.0)
+	var pad := d * 0.24
+	for st in ["normal", "hover", "pressed", "hover_pressed"]:
+		var c := bg
+		if st == "hover":
+			c = bg.lightened(0.2)
+		elif st != "normal":
+			c = bg.darkened(0.1)
+		var bx := _box(c, border, 5, 2 if st.ends_with("pressed") else 7, r)
+		bx.content_margin_left = pad
+		bx.content_margin_right = pad
+		bx.content_margin_top = pad
+		bx.content_margin_bottom = pad
+		b.add_theme_stylebox_override(st, bx)
+	var f := _box(Color(0, 0, 0, 0), Color("fff35c"), 4, 0, r + 4)
+	f.shadow_size = 0
+	f.draw_center = false
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		f.set_expand_margin(side, 4)
+	b.add_theme_stylebox_override("focus", f)
+	b.pivot_offset = Vector2(d, d) * 0.5
+	b.pressed.connect(func():
+		Sfx.play("ui2")
+		cb.call())
+	b.focus_entered.connect(func(): Sfx.play("ui", 0.5))
+	return b
 
 
 func _shift_level(d: int) -> void:
@@ -286,25 +420,38 @@ func _shift_skin(d: int) -> void:
 func refresh_title() -> void:
 	var l: Dictionary = G.LEVELS[G.level_idx]
 	var p := G.lp(l["id"])
+	var neon: Color = l["neon"]
+	var sky: Array = l["sky"]
+	card.add_theme_stylebox_override("panel", _box(Color(Color(sky[0]).lerp(sky[1], 0.25), 0.94), neon, 5, 8, 20))
+	card_num_box.add_theme_stylebox_override("panel", _box(l["accent"], INK, 5, 4, 32))
+	card_num.text = str(G.level_idx + 1)
 	card_name.text = l["name"]
-	card_diff.text = "%s  %s" % [l["diff"], "*".repeat(int(l["stars"]))]
-	card_stats.text = "Record %d%%   Pratica %d%%   Tentativi %d" % [int(p["best"]), int(p["practice"]), int(p["attempts"])]
+	card_name.add_theme_font_size_override("font_size", 36 if String(l["name"]).length() <= 12 else 27)
+	card_diff.text = l["diff"]
 	for i in 3:
+		(card_stars[i] as TextureRect).texture = _star_on if i < int(l["stars"]) else _star_off
 		(card_coins[i] as TextureRect).texture = coin_tex if p["coins"][i] else coin_off
+	card_stats.text = "Tentativi %d" % int(p["attempts"])
+	var vals := [int(p["best"]), int(p["practice"])]
+	var cols := [Color("3df0b8"), Color("7fd6ff")]
+	for k in 2:
+		var fill: Panel = card_bars[k][0]
+		fill.size.x = 284.0 * vals[k] / 100.0
+		fill.visible = vals[k] > 0
+		fill.add_theme_stylebox_override("panel", _box(cols[k], cols[k], 0, 0, 8))
+		(card_bars[k][1] as Label).text = "%d%%" % vals[k]
+	for a in [arrow_l, arrow_r]:
+		for st in ["normal", "hover"]:
+			(a as Button).add_theme_stylebox_override(st, _box(PAPER.lightened(0.08 if st == "normal" else 0.2), neon, 4, 6, 30))
 	var s := G.skin_def()
 	skin_prev.texture = Art.hero(s["id"])
-	var locked := 0
+	skin_label.text = s["name"]
+	var nxt := 99
 	for k in G.SKINS:
 		if not G.skin_unlocked(k):
-			locked += 1
-	skin_label.text = "Pixel: %s" % s["name"]
-	if locked > 0:
-		var nxt := 99
-		for k in G.SKINS:
-			if not G.skin_unlocked(k):
-				nxt = mini(nxt, int(k["coins"]))
-		skin_label.text += "\nla prossima a %d %s" % [nxt, "moneta" if nxt == 1 else "monete"]
-	total_label.text = "Monete %d/9\nPunti %s" % [G.total_coins(), str(G.total_score())]
+			nxt = mini(nxt, int(k["coins"]))
+	skin_next.text = "la prossima a %d %s" % [nxt, "moneta" if nxt == 1 else "monete"] if nxt < 99 else "tutte sbloccate!"
+	total_label.text = "%d / 9\n%s punti" % [G.total_coins(), str(G.total_score())]
 
 
 # --- HUD --------------------------------------------------------------------------------------------------
@@ -543,10 +690,13 @@ func _process(delta: float) -> void:
 	_t += delta
 	var pulse := game.beat_pulse() if game else 0.0
 	if title.visible:
+		play_btn.scale = Vector2.ONE * (1.0 + 0.07 * pulse)
+		skin_prev.position.y = 452.0 - 8.0 * pulse
+		skin_prev.scale = Vector2(1.0 + 0.08 * pulse, 1.0 - 0.06 * pulse)
 		for i in logo_letters.size():
 			var l: Label = logo_letters[i]
 			var ph := fposmod(_t * (game.bpm / 60.0 if game else 2.0) - i * 0.125, 1.0)
-			l.position.y = 22.0 - 10.0 * exp(-ph * 6.0)
+			l.position.y = 14.0 - 10.0 * exp(-ph * 6.0)
 			l.add_theme_color_override("font_color", Color.from_hsv(fposmod(_t * 0.15 + i * 0.1, 1.0), 0.5, 1.0))
 	if hud.visible and game and game.sim:
 		var p := game.sim.progress()
