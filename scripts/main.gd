@@ -15,6 +15,8 @@ func _ready() -> void:
 	_setup_input()
 	game = Game.new()
 	add_child(game)
+	if G.nick == "":
+		G.nick = Scores.stored_nick()  # scelto in un altro gioco della serie
 	ui = UI.new()
 	ui.game = game
 	add_child(ui)

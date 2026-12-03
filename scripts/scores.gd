@@ -3,11 +3,14 @@ extends RefCounted
 ## Classifica della serie (come torre-hype/src/scores.ts e runeway): solo sul web, quando il totale migliora.
 ## Punteggio = 10 per punto percentuale migliore di ogni livello + 50 per moneta; floor = livelli finiti,
 ## combo = monete.
-## Stesso id anonimo "vg-player" in localStorage degli altri giochi; punteggio = più alto è meglio.
+## Stesso id "vg-player" in localStorage degli altri giochi; punteggio = più alto è meglio. La classifica mostra
+## i nick veri (chi non l'ha scelto compare come "Pixel #TAG").
 
 const GAME := "pixelish"
 static var _cb: JavaScriptObject
 static var _target: Object
+static var _board_cb: JavaScriptObject
+static var _board_target: Object
 
 
 ## Nick facoltativo (come germoglio): salvato in "vg-player", condiviso da tutti i giochi della serie.
@@ -68,6 +71,47 @@ static func submit(score: int, floor_: int, combo: int, target: Object) -> void:
 })();
 """ % [GAME, score, floor_, combo]
 	JavaScriptBridge.eval(js, true)
+
+
+## Prime 5 della classifica (con i nick) e il giocatore: target.on_board(rows) con
+## rows = [{rank, name, score, me}], più la riga del giocatore se è sotto.
+static func board(target: Object) -> void:
+	if not OS.has_feature("web"):
+		return
+	_board_target = target
+	_board_cb = JavaScriptBridge.create_callback(_on_board)
+	var win := JavaScriptBridge.get_interface("window")
+	win.__pixelishBoard = _board_cb
+	var js := """
+(function(){
+  var h = location.hostname;
+  var API = h === 'videogiochi.davideghiotto.it' ? '/api' : (h === 'localhost' ? 'http://localhost:8790/api' : 'https://videogiochi.davideghiotto.it/api');
+  var p = null;
+  try { p = JSON.parse(localStorage.getItem('vg-player') || 'null'); } catch (e) {}
+  var q = p && typeof p.id === 'string' ? '&player=' + encodeURIComponent(p.id) : '';
+  fetch(API + '/leaderboard/%s?limit=5' + q)
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(b){
+      if (!b || !window.__pixelishBoard) return;
+      var me = b.me || null;
+      var rows = (b.rows || []).map(function(r){
+        return { rank: r.rank, name: r.name || ('Pixel #' + r.tag), score: r.score, me: !!me && r.tag === me.tag };
+      });
+      if (me && me.rank && !rows.some(function(r){ return r.me; }))
+        rows.push({ rank: me.rank, name: me.name || ('Pixel #' + me.tag), score: me.score, me: true });
+      window.__pixelishBoard(JSON.stringify(rows));
+    })
+    .catch(function(){});
+})();
+""" % GAME
+	JavaScriptBridge.eval(js, true)
+
+
+static func _on_board(args: Array) -> void:
+	if _board_target != null and is_instance_valid(_board_target) and args.size() > 0:
+		var rows = JSON.parse_string(str(args[0]))
+		if rows is Array:
+			_board_target.on_board(rows)
 
 
 static func _on_rank(args: Array) -> void:

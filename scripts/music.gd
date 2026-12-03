@@ -1,16 +1,16 @@
 extends Node
-## Musica dinamica. Ogni livello ha 6 strati in loop (tools/music.py) che suonano insieme, sincronizzati
-## (AudioStreamSynchronized): il gioco alza e abbassa gli strati in tempo reale secondo la sezione del
-## livello, il modo (razzo), la pausa e la morte. Un filtro passa basso sul bus "Music" fa l'effetto
+## Musica. Ogni livello ha il suo brano (tools/music.py), lungo quanto il livello e scritto sulle sue sezioni
+## (intro, strofa, salita, drop, finale): 6 strati sincronizzati (AudioStreamSynchronized) che suonano tutti,
+## l'arrangiamento è già nel brano. Il gioco abbassa il volume in pausa e alla morte. Un filtro passa basso sul bus "Music" fa l'effetto
 ## "sott'acqua" in pausa e alla morte. Autoload "Music".
 
 const STEMS := ["kick", "hats", "bass", "chords", "arp", "lead"]
 # volume (0..1) di ogni strato per intensità 0..3
 const MIX := [
-	[0.0, 0.5, 0.0, 1.0, 0.0, 0.0],
-	[1.0, 0.8, 1.0, 1.0, 0.0, 0.0],
-	[1.0, 1.0, 1.0, 1.0, 0.85, 0.0],
-	[1.0, 1.0, 1.0, 0.9, 0.85, 1.0],
+	[0.0, 0.5, 0.0, 1.0, 0.6, 0.0],
+	[1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+	[1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+	[1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
 ]
 
 var player: AudioStreamPlayer
@@ -58,13 +58,14 @@ func load_level(id: String, level_bpm: float) -> void:
 		if st is AudioStreamOggVorbis:
 			(st as AudioStreamOggVorbis).loop = true
 		sync.set_sync_stream(i, st)
+		if i == 0 and st:
+			loop_len = st.get_length()
 		sync.set_sync_stream_volume(i, -80.0)
 		cur[i] = 0.0
-	loop_len = 16.0 * 4.0 * 60.0 / bpm
 	player.stream = sync
 
 
-## Parte dal secondo t del livello (la musica gira in loop di 16 battute).
+## Parte dal secondo t del livello (il brano dura quanto il livello, poi ricomincia).
 func play_from(t: float) -> void:
 	if sync == null:
 		return

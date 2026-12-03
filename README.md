@@ -17,16 +17,22 @@ si salta a tempo. Livelli, musica, grafica e nomi originali. Godot 4.7, GDScript
   1. Pixel Pop (128 bpm, facile).
   2. Gelato al Neon (140 bpm, medio): soffitto e gravità rovesciata.
   3. Turbo Arcobaleno (160 bpm, difficile): razzo a gravità rovesciata, blocchi arcobaleno.
-- **Musica dinamica**: ogni brano ha 6 strati (cassa, charleston, basso, pad, arpeggio, melodia) che suonano
-  insieme; il gioco li accende e li spegne secondo la sezione del livello, il razzo aggiunge arpeggio e melodia,
-  la pausa e la morte chiudono un filtro "sott'acqua". Sfondo, blocchi e linea del pavimento pulsano a tempo.
+- **Un brano per livello, scritto sul livello**: lungo quanto il livello e diviso nelle stesse sezioni, battuta
+  per battuta. Intro, strofa, salita (rullata, riser, la cassa che si ferma) e DROP proprio dove arriva il razzo o
+  la parte più dura, finale con l'accordo sul traguardo. Pixel Pop è dance tamarra in Fa (128), Gelato al Neon
+  trance epica in La minore (140), Turbo Arcobaleno happy hardcore in Re con il piano rave (160). La pausa e la
+  morte chiudono un filtro "sott'acqua".
+- **Effetti a tempo**: atterrare sul battito fa partire un'onda di luce a terra e un anello (8 di fila: "A TEMPO
+  x8"); il drop accende un lampo, un pugno di zoom e i raggi che girano dal sole; nei drop il cielo pompa sulla
+  cassa. Sfondo, blocchi e linea del pavimento pulsano a tempo.
 - **Monete**: 3 per livello, sulle traiettorie più rischiose. Sbloccano 6 skin del pixel (Fragola, Limone,
   Mirtillo, Arancia, Nuvola, Arcobaleno).
 - **Pratica**: checkpoint automatici ogni due battute (Z ne mette uno, X toglie l'ultimo), si riparte da lì con la
   musica allineata.
 - **Titolo animato**: dietro il menu il pixel gioca da solo il livello scelto (replay registrato dal bot).
 - **Classifica della serie** (`scripts/scores.gd`, gioco `pixelish`): 10 punti per punto percentuale migliore di
-  ogni livello + 50 per moneta, inviata quando il totale migliora.
+  ogni livello + 50 per moneta, inviata quando il totale migliora. A fine livello le prime 5 con i nick veri (chi
+  non l'ha scelto è "Pixel #TAG") e la tua riga; il nick si sceglie nelle Opzioni ed è lo stesso di tutta la serie.
 - **Salvataggio** in `user://pixelish.save`: record, pratica, tentativi, monete, skin, volumi.
 
 ## Comandi
@@ -48,8 +54,9 @@ si salta a tempo. Livelli, musica, grafica e nomi originali. Godot 4.7, GDScript
 - **Grafica** (`scripts/game.gd`, `scripts/art.gd`): sprite 8x8 scritti come stringhe e colorati con la tavolozza del
   livello, disegnati a 4x con filtro nearest; sfondo con sole a righe, città a blocchi e colline in parallasse,
   nuvole e quadratini che pulsano a tempo; scia, polvere, anelli, esplosione di pixel, coriandoli.
-- **Musica** generata da `tools/music.py` (numpy + scipy, niente campioni): onde quadre e a impulsi, pad di seghe
-  detunate, cassa e rullante sintetici, sidechain; 16 battute in loop senza giunte per strato. In gioco
+- **Musica** generata da `tools/music.py` (numpy + scipy, niente campioni, 44,1 kHz stereo): supersaw, basso in
+  levare, piano rave, campanelle, cassa (distorta nel turbo), rullate, riser, impatti e piatti, riverbero e delay
+  ping-pong, sidechain. Le sezioni le legge da `scripts/levels.gd`: se cambi un livello, rigenera la musica. In gioco
   `scripts/music.gd` (AudioStreamSynchronized + passa basso sul bus Music). Effetti sintetizzati in `scripts/sfx.gd`.
 
 ```sh

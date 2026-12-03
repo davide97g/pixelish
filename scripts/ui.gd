@@ -43,6 +43,9 @@ var done_stats: Label
 var done_coins: Array = []
 var next_btn: Button
 var rank_label: Label
+var board_label: Label
+var nick_edit: LineEdit
+var _rank_text := ""
 var pause_practice_btn: Button
 var hint: Label
 var game: Game
@@ -358,7 +361,7 @@ func _build_pause() -> void:
 
 
 func _build_done() -> void:
-	var r := _panel("LIVELLO COMPLETATO!", Vector2(520, 360))
+	var r := _panel("LIVELLO COMPLETATO!", Vector2(520, 430))
 	done_panel = r[0]
 	var v: VBoxContainer = r[1]
 	done_stats = _label("", 16)
@@ -376,6 +379,8 @@ func _build_done() -> void:
 		done_coins.append(tr)
 	rank_label = _label("", 8, Color("8a83a8"))
 	v.add_child(rank_label)
+	board_label = _label("", 16, INK)
+	v.add_child(board_label)
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_theme_constant_override("separation", 12)
@@ -390,18 +395,33 @@ func show_done(attempts: int, jumps: int, got: Array, practice: bool) -> void:
 	done_stats.text = ("Pratica finita!\n" if practice else "") + "Tentativi %d    Salti %d" % [attempts, jumps]
 	for i in 3:
 		(done_coins[i] as TextureRect).texture = coin_tex if got[i] else coin_off
-	rank_label.text = ""
+	rank_label.text = _rank_text
+	board_label.text = ""
+	Scores.board(self)
 	next_btn.visible = G.level_idx < G.LEVELS.size() - 1
 	show_screen("done")
 
 
 func on_rank(rank: int) -> void:
 	if rank > 0:
-		rank_label.text = "Classifica della serie: %d° posto" % rank
+		_rank_text = "Classifica della serie: %d° posto" % rank
+		rank_label.text = _rank_text
+		Scores.board(self)
+
+
+## Le prime 5 della classifica con i nick (la tua riga dice TU).
+func on_board(rows: Array) -> void:
+	var lines := PackedStringArray()
+	for r in rows:
+		var nm := str(r.get("name", "")).left(14)
+		if bool(r.get("me", false)):
+			nm = "TU (%s)" % nm.left(9)
+		lines.append("%d. %s  %d" % [int(r.get("rank", 0)), nm, int(r.get("score", 0))])
+	board_label.text = "\n".join(lines)
 
 
 func _build_options() -> void:
-	var r := _panel("OPZIONI", Vector2(460, 330))
+	var r := _panel("OPZIONI", Vector2(460, 380))
 	options_panel = r[0]
 	var v: VBoxContainer = r[1]
 	for k in [["Musica", "music_vol"], ["Effetti", "sfx_vol"]]:
@@ -425,12 +445,38 @@ func _build_options() -> void:
 			if key == "sfx_vol":
 				Sfx.play("jump"))
 		h.add_child(s)
+	var nh := HBoxContainer.new()
+	nh.add_theme_constant_override("separation", 12)
+	v.add_child(nh)
+	var nl := _label("Nick", 16)
+	nl.custom_minimum_size = Vector2(120, 24)
+	nl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	nh.add_child(nl)
+	nick_edit = LineEdit.new()
+	nick_edit.max_length = 16
+	nick_edit.placeholder_text = "in classifica"
+	nick_edit.custom_minimum_size = Vector2(240, 30)
+	nick_edit.add_theme_font_override("font", font)
+	nick_edit.add_theme_font_size_override("font_size", 16)
+	nick_edit.text = G.nick
+	nick_edit.text_submitted.connect(func(_t): _save_nick(); nick_edit.release_focus())
+	nick_edit.focus_exited.connect(_save_nick)
+	nh.add_child(nick_edit)
 	var mute := _button("Audio: " + ("spento" if G.muted else "acceso") + " (M)", 16)
 	mute.pressed.connect(func():
 		toggle_mute()
 		mute.text = "Audio: " + ("spento" if G.muted else "acceso") + " (M)")
 	v.add_child(mute)
 	v.add_child(_button("Chiudi", 16, func(): show_screen("title"), Color("3df0b8")))
+
+
+func _save_nick() -> void:
+	var n := nick_edit.text.strip_edges().left(16)
+	if n == G.nick:
+		return
+	G.nick = n
+	G.save()
+	Scores.set_nick(n)
 
 
 func toggle_mute() -> void:

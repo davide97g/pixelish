@@ -91,7 +91,7 @@ const DEFS := {
 			{"mode": "cube", "mus": 1, "bars": ["s1", "E", "E", "E"]},
 		],
 		"coins": [[11, 5, 4], [20, 11, 6], [26, 4, 3]],
-		"end_bar": 29,
+		"end_bar": 30,
 	},
 	"gelato": {
 		"sections": [

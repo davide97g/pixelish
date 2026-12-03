@@ -37,6 +37,7 @@ var flash := 0.0
 var flash_col := Color.WHITE
 var _timer := 0.0
 var _section := -1
+var _mus := 0
 var _bar := -1
 var _particles: Array = []  # [pos(world), vel, life, max, color, size]
 var _trail: Array = []
@@ -48,6 +49,10 @@ var _beat_t := 0.0
 var best_seen := 0
 var new_best := false
 var jumps := 0
+var zoom := 0.0            # pugno di zoom sul drop
+var drop_amt := 0.0        # 0..1: quanto la sezione è un drop (lo sfondo pompa di più)
+var on_beat := 0           # atterraggi a tempo di fila
+var _waves: Array = []     # onde a terra degli atterraggi a tempo: [x, y, life]
 
 var bg: Node2D
 var fx: Node2D
@@ -166,7 +171,11 @@ func _process(delta: float) -> void:
 		_run(delta)
 	_fx_update(delta)
 	_camera(delta)
-	position = Vector2(-cam.x * TS + randf_range(-shake, shake), 270.0 + cam.y * TS + randf_range(-shake, shake))
+	var base := Vector2(-cam.x * TS + randf_range(-shake, shake), 270.0 + cam.y * TS + randf_range(-shake, shake))
+	var z := 1.0 + zoom
+	var pivot := Vector2(HERO_X, 300.0)
+	scale = Vector2(z, z)
+	position = pivot + (base - pivot) * z
 	queue_redraw()
 	bg.queue_redraw()
 	fx.queue_redraw()
@@ -240,8 +249,10 @@ func _events() -> void:
 				squash = Vector2(0.8, 1.25)
 			"land":
 				Sfx.play("land", 0.5)
-				_burst(Vector2(sim.x, sim.y if sim.grav > 0 else sim.y + Sim.W), 5, Color(1, 1, 1, 0.7), 1.5, Vector2(-3.0, 0.5 * sim.grav))
+				var foot := Vector2(sim.x + Sim.HW, sim.y if sim.grav > 0 else sim.y + Sim.W)
+				_burst(foot, 5, Color(1, 1, 1, 0.7), 1.5, Vector2(-3.0, 0.5 * sim.grav))
 				squash = Vector2(1.25, 0.8)
+				_land_beat(foot)
 			"orb":
 				Sfx.play("orb")
 				_ring(p, def["accent"])
@@ -279,7 +290,26 @@ func _events() -> void:
 	sim.events.clear()
 
 
+## Atterraggio sul battito (la cassa): onda a terra, anello, scintille; di fila contano.
+func _land_beat(foot: Vector2) -> void:
+	var beat := 60.0 / bpm
+	var ph := fposmod(sim.t, beat) / beat
+	if ph > 0.14 and ph < 0.86:
+		on_beat = 0
+		return
+	on_beat += 1
+	var c: Color = def["accent"]
+	_waves.append([foot.x, foot.y, 0.5])
+	_ring(foot, c)
+	_burst(foot, 6 + mini(on_beat, 10), c, 3.5, Vector2(-1.0, 2.5 * sim.grav))
+	if on_beat % 8 == 0:
+		_pops.append([foot + Vector2(0, 1.4 * sim.grav), "A TEMPO x%d" % on_beat, 1.0, c])
+		flash = maxf(flash, 0.12)
+		flash_col = c
+
+
 func _on_die() -> void:
+	on_beat = 0
 	state = "dead"
 	if G.args.has("replay") or G.args.has("debug"):
 		print("morto a x=%.2f y=%.2f t=%.3f tick=%d" % [sim.x, sim.y, sim.t, _tick])
@@ -358,9 +388,19 @@ func _update_section(force: bool) -> void:
 	if i == _section and not force:
 		return
 	_section = i
-	if demo and not G.args.has("demomusic"):
-		return
 	var lvl := int(s["mus"])
+	var prev_mus := _mus
+	_mus = lvl
+	if not force and state == "play" and lvl >= 3 and (prev_mus < 3 or s["mode"] == "razzo"):
+		flash = 0.6
+		flash_col = Color.WHITE
+		zoom = 0.09
+		shake = maxf(shake, 6.0)
+		_ring(Vector2(sim.x, sim.y + Sim.HW), def["accent"])
+		_burst(Vector2(sim.x, sim.y + Sim.HW), 24, def["accent"], 9.0, Vector2.ZERO)
+	elif not force and state == "play":
+		flash = maxf(flash, 0.18)
+		flash_col = def["accent"]
 	if practice:
 		lvl = mini(lvl, 2)
 	var extra := {}
@@ -368,6 +408,8 @@ func _update_section(force: bool) -> void:
 		extra = {"arp": 1.0, "lead": 0.9}
 	if state == "done":
 		lvl = 1
+	if demo and not G.args.has("demomusic"):
+		return
 	Music.set_mix(lvl, extra)
 
 
@@ -410,6 +452,9 @@ func _camera(delta: float) -> void:
 	cam.x = rx - HERO_X / TS
 	cam.y = lerpf(cam.y, _cam_target_y(), 1.0 - exp(-delta * 4.0))
 	shake = maxf(0.0, shake - delta * 30.0)
+	zoom = lerpf(zoom, 0.0, 1.0 - exp(-delta * 6.0))
+	var dt_amt := 1.0 if (_mus >= 3 and state == "play") else 0.0
+	drop_amt = lerpf(drop_amt, dt_amt, 1.0 - exp(-delta * 3.0))
 	flash = maxf(0.0, flash - delta * 1.2)
 
 
@@ -451,6 +496,13 @@ func _fx_update(delta: float) -> void:
 		if q[5] > 0.0:
 			q[1].y -= 14.0 * delta * (1.0 if q[3] > 2.0 else 0.6)
 			q[0] += q[1] * delta
+		i += 1
+	i = 0
+	while i < _waves.size():
+		_waves[i][2] -= delta
+		if _waves[i][2] <= 0.0:
+			_waves.remove_at(i)
+			continue
 		i += 1
 	i = 0
 	while i < _pops.size():
@@ -499,6 +551,17 @@ func _draw() -> void:
 	for c in range(c0, c1):
 		draw_texture_rect(tex["ground"], Rect2(c * TS, 0, TS, TS), false)
 	draw_rect(Rect2(c0 * TS, -2, (c1 - c0) * TS, 2 + 2 * pulse), Color(1, 1, 1, 0.55 + 0.45 * pulse))
+	# onde degli atterraggi a tempo: due lame di luce che corrono via dai piedi
+	for wv in _waves:
+		var k: float = 1.0 - float(wv[2]) / 0.5
+		var spread := (0.4 + k * 5.0) * TS
+		var wy := -float(wv[1]) * TS
+		var wc := Color(def["accent"], 0.9 * (1.0 - k))
+		var wl := 3.0 * TS * (1.0 - k) + 8.0
+		var wx := float(wv[0]) * TS
+		var hh := floorf(6.0 * (1.0 - k)) + 2.0
+		draw_rect(Rect2(wx - spread - wl, wy - hh * 0.5, wl, hh), wc)
+		draw_rect(Rect2(wx + spread, wy - hh * 0.5, wl, hh), wc)
 	# soffitti delle sezioni
 	for c in range(c0, c1):
 		var ce := lv.ceil_at(float(c) + 0.5)
@@ -666,8 +729,21 @@ func _draw_bg() -> void:
 	var top: Color = _sky[0]
 	var bot: Color = _sky[1]
 	var pulse := beat_pulse()
+	if drop_amt > 0.01:
+		top = top.lightened(0.18 * pulse * drop_amt)
+		bot = bot.lightened(0.12 * pulse * drop_amt)
 	bg.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(960, 0), Vector2(960, 540), Vector2(0, 540)]),
 		PackedColorArray([top, top, bot, bot]))
+	if drop_amt > 0.01:
+		# raggi che girano dal sole, a scatti sul tempo
+		var sc := Vector2(700, 170 + cam.y * TS * 0.05)
+		var beats := (sim.t if sim != null else _beat_t) * bpm / 60.0
+		var turn := (floorf(beats) + (1.0 - exp(-fposmod(beats, 1.0) * 8.0))) * PI / 16.0
+		var rc := Color(1, 1, 1, (0.07 + 0.07 * pulse) * drop_amt)
+		for k in 8:
+			var a0 := turn + k * TAU / 8.0
+			bg.draw_colored_polygon(PackedVector2Array([sc, sc + Vector2(cos(a0), sin(a0)) * 1200.0,
+				sc + Vector2(cos(a0 + 0.2), sin(a0 + 0.2)) * 1200.0]), rc)
 	var cx := cam.x * TS
 	var cy := cam.y * TS
 	# sole a pixel con le righe
