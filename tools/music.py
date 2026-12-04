@@ -1,4 +1,5 @@
-# Musica di Pixelish, sintetizzata qui (niente campioni): tre brani tamarri ed epici, scritti a mano.
+# Musica di Pixelish, sintetizzata qui (niente campioni): tre classici di pubblico dominio remixati
+# (Korobeiniki, Per Elisa, Inno alla gioia), arrangiati a mano.
 #
 # Ogni brano è lungo esattamente quanto il suo livello e segue le sue sezioni battuta per battuta (le legge da
 # scripts/levels.gd): una colonna del livello è un sedicesimo, quindi il salto sul tempo cade sulla cassa.
@@ -340,48 +341,55 @@ def H(*bars):
 
 
 SONGS = {
-    # Fa maggiore, 128: tamarro felice, cassa dritta, basso in levare, supersaw che pompa
+    # Melodie di pubblico dominio, riarrangiate qui (accordi, ritmo, suoni sono nostri).
+    # Re minore, 128: Korobeiniki (canto popolare russo, 1861) in versione dance tamarra
     "pop": {
-        "bpm": 128, "prog": ["F", "C", "Dm", "Bb", "F", "C", "Dm", "C"], "hard": False, "arp_oct": 1,
+        "bpm": 128, "prog": ["Dm", "Dm", "A", "Dm", "Gm", "F", "A", "Dm"], "hard": False, "arp_oct": 1,
         "hook": H(
-            [(0, 2, "C5"), (2, 2, "A4"), (4, 2, "C5"), (6, 4, "F5"), (10, 2, "E5"), (12, 2, "F5"), (14, 2, "G5")],
-            [(0, 3, "E5"), (3, 3, "C5"), (6, 2, "G4"), (8, 4, "C5"), (12, 2, "D5"), (14, 2, "E5")],
-            [(0, 2, "F5"), (2, 2, "E5"), (4, 2, "D5"), (6, 4, "A4"), (10, 2, "D5"), (12, 2, "F5"), (14, 2, "A5")],
-            [(0, 6, "G5"), (6, 2, "F5"), (8, 4, "D5"), (12, 4, "C5")],
-            [(0, 2, "C5"), (2, 2, "A4"), (4, 2, "C5"), (6, 4, "F5"), (10, 2, "E5"), (12, 2, "F5"), (14, 2, "G5")],
-            [(0, 3, "E5"), (3, 3, "C5"), (6, 2, "G4"), (8, 4, "C5"), (12, 2, "D5"), (14, 2, "E5")],
-            [(0, 2, "F5"), (2, 2, "G5"), (4, 4, "A5"), (8, 2, "G5"), (10, 2, "F5"), (12, 2, "E5"), (14, 2, "D5")],
-            [(0, 4, "C5"), (4, 2, "D5"), (6, 2, "E5"), (8, 8, "F5")],
+            [(0, 4, "A5"), (4, 2, "E5"), (6, 2, "F5"), (8, 4, "G5"), (12, 2, "F5"), (14, 2, "E5")],
+            [(0, 4, "D5"), (4, 2, "D5"), (6, 2, "F5"), (8, 4, "A5"), (12, 2, "G5"), (14, 2, "F5")],
+            [(0, 6, "E5"), (6, 2, "F5"), (8, 4, "G5"), (12, 4, "A5")],
+            [(0, 4, "F5"), (4, 4, "D5"), (8, 6, "D5")],
+            [(2, 4, "G5"), (6, 2, "Bb5"), (8, 4, "D6"), (12, 2, "C6"), (14, 2, "Bb5")],
+            [(0, 6, "A5"), (6, 2, "F5"), (8, 4, "A5"), (12, 2, "G5"), (14, 2, "F5")],
+            [(0, 4, "E5"), (4, 2, "E5"), (6, 2, "F5"), (8, 4, "G5"), (12, 4, "A5")],
+            [(0, 4, "F5"), (4, 4, "D5"), (8, 6, "D5")],
         ),
-        "tonic": "F5",
+        "tonic": "D5",
     },
-    # La minore, 140: trance epica, accordi lunghi che pompano, ritornello che sale e cade sul Mi
+    # La minore, 140: Per Elisa (Beethoven, 1810) in versione trance epica
     "gelato": {
-        "bpm": 140, "prog": ["Am", "F", "C", "G", "Am", "F", "G", "E"], "hard": False, "arp_oct": 1,
+        "bpm": 140, "prog": ["Am", "E", "Am", "E", "C", "G", "Am", "E"], "hard": False, "arp_oct": 1,
         "hook": H(
-            [(0, 3, "A4"), (3, 3, "C5"), (6, 2, "E5"), (8, 4, "A5"), (12, 2, "G5"), (14, 2, "E5")],
-            [(0, 3, "F5"), (3, 3, "E5"), (6, 2, "C5"), (8, 6, "A4"), (14, 2, "C5")],
-            [(0, 3, "E5"), (3, 3, "G5"), (6, 2, "C6"), (8, 4, "G5"), (12, 2, "E5"), (14, 2, "G5")],
-            [(0, 3, "D5"), (3, 3, "G5"), (6, 2, "B5"), (8, 4, "A5"), (12, 4, "G5")],
-            [(0, 3, "A4"), (3, 3, "C5"), (6, 2, "E5"), (8, 4, "A5"), (12, 2, "G5"), (14, 2, "E5")],
-            [(0, 3, "F5"), (3, 3, "A5"), (6, 2, "C6"), (8, 4, "A5"), (12, 2, "F5"), (14, 2, "A5")],
-            [(0, 3, "B5"), (3, 3, "A5"), (6, 2, "G5"), (8, 4, "D5"), (12, 4, "G5")],
-            [(0, 4, "G#5"), (4, 4, "B5"), (8, 4, "G#5"), (12, 4, "E5")],
+            [(0, 1, "E6"), (1, 1, "D#6"), (2, 1, "E6"), (3, 1, "D#6"), (4, 1, "E6"), (5, 1, "B5"), (6, 1, "D6"),
+             (7, 1, "C6"), (8, 4, "A5"), (12, 1, "C5"), (13, 1, "E5"), (14, 2, "A5")],
+            [(0, 4, "B5"), (4, 1, "E5"), (5, 1, "G#5"), (6, 2, "B5"), (8, 6, "C6"), (14, 2, "E5")],
+            [(0, 1, "E6"), (1, 1, "D#6"), (2, 1, "E6"), (3, 1, "D#6"), (4, 1, "E6"), (5, 1, "B5"), (6, 1, "D6"),
+             (7, 1, "C6"), (8, 4, "A5"), (12, 1, "C5"), (13, 1, "E5"), (14, 2, "A5")],
+            [(0, 4, "B5"), (4, 1, "E5"), (5, 1, "C6"), (6, 2, "B5"), (8, 4, "A5"), (12, 1, "B5"), (13, 1, "C6"),
+             (14, 2, "D6")],
+            [(0, 4, "E6"), (4, 1, "G5"), (5, 1, "F6"), (6, 2, "E6"), (8, 4, "D6"), (12, 1, "F5"), (13, 1, "E6"),
+             (14, 2, "D6")],
+            [(0, 4, "C6"), (4, 1, "E5"), (5, 1, "D6"), (6, 2, "C6"), (8, 4, "B5"), (12, 2, "E5"), (14, 1, "E6"),
+             (15, 1, "D#6")],
+            [(0, 1, "E6"), (1, 1, "D#6"), (2, 1, "E6"), (3, 1, "D#6"), (4, 1, "E6"), (5, 1, "B5"), (6, 1, "D6"),
+             (7, 1, "C6"), (8, 4, "A5"), (12, 1, "C5"), (13, 1, "E5"), (14, 2, "A5")],
+            [(0, 4, "B5"), (4, 1, "E5"), (5, 1, "C6"), (6, 2, "B5"), (8, 8, "A5")],
         ),
         "tonic": "A5",
     },
-    # Re maggiore, 160: happy hardcore, cassa distorta, piano rave in levare, ritornello che vola
+    # Re maggiore, 160: Inno alla gioia (Beethoven, Nona sinfonia, 1824) in versione happy hardcore
     "turbo": {
-        "bpm": 160, "prog": ["D", "A", "Bm", "G", "D", "A", "G", "A"], "hard": True, "arp_oct": 2,
+        "bpm": 160, "prog": ["D", "A", "D", "D", "A", "A", "D", "D"], "hard": True, "arp_oct": 2,
         "hook": H(
-            [(0, 2, "F#5"), (2, 2, "A5"), (4, 2, "D6"), (6, 2, "A5"), (8, 2, "F#5"), (10, 2, "A5"), (12, 4, "D6")],
-            [(0, 2, "C#6"), (2, 2, "A5"), (4, 2, "E5"), (6, 2, "A5"), (8, 4, "C#6"), (12, 4, "E6")],
-            [(0, 2, "D6"), (2, 2, "B5"), (4, 2, "F#5"), (6, 2, "B5"), (8, 2, "D6"), (10, 2, "F#6"), (12, 4, "E6")],
-            [(0, 4, "D6"), (4, 2, "B5"), (6, 2, "G5"), (8, 4, "B5"), (12, 4, "A5")],
-            [(0, 2, "F#5"), (2, 2, "A5"), (4, 2, "D6"), (6, 2, "A5"), (8, 2, "F#5"), (10, 2, "A5"), (12, 4, "D6")],
-            [(0, 2, "C#6"), (2, 2, "A5"), (4, 2, "E5"), (6, 2, "A5"), (8, 4, "C#6"), (12, 4, "E6")],
-            [(0, 2, "B5"), (2, 2, "D6"), (4, 4, "G6"), (8, 2, "F#6"), (10, 2, "E6"), (12, 4, "D6")],
-            [(0, 4, "C#6"), (4, 4, "E6"), (8, 8, "A6")],
+            [(0, 2, "F#6"), (2, 2, "F#6"), (4, 2, "G6"), (6, 2, "A6"), (8, 2, "A6"), (10, 2, "G6"), (12, 2, "F#6"), (14, 2, "E6")],
+            [(0, 2, "D6"), (2, 2, "D6"), (4, 2, "E6"), (6, 2, "F#6"), (8, 3, "F#6"), (11, 1, "E6"), (12, 4, "E6")],
+            [(0, 2, "F#6"), (2, 2, "F#6"), (4, 2, "G6"), (6, 2, "A6"), (8, 2, "A6"), (10, 2, "G6"), (12, 2, "F#6"), (14, 2, "E6")],
+            [(0, 2, "D6"), (2, 2, "D6"), (4, 2, "E6"), (6, 2, "F#6"), (8, 3, "E6"), (11, 1, "D6"), (12, 4, "D6")],
+            [(0, 2, "E6"), (2, 2, "E6"), (4, 2, "F#6"), (6, 2, "D6"), (8, 2, "E6"), (10, 1, "F#6"), (11, 1, "G6"), (12, 2, "F#6"), (14, 2, "D6")],
+            [(0, 2, "E6"), (2, 1, "F#6"), (3, 1, "G6"), (4, 2, "F#6"), (6, 2, "E6"), (8, 2, "D6"), (10, 2, "E6"), (12, 4, "A5")],
+            [(0, 2, "F#6"), (2, 2, "F#6"), (4, 2, "G6"), (6, 2, "A6"), (8, 2, "A6"), (10, 2, "G6"), (12, 2, "F#6"), (14, 2, "E6")],
+            [(0, 2, "D6"), (2, 2, "D6"), (4, 2, "E6"), (6, 2, "F#6"), (8, 3, "E6"), (11, 1, "D6"), (12, 4, "D6")],
         ),
         "tonic": "D6",
     },
@@ -575,9 +583,15 @@ def render(lid, level):
                     place(S["lead"], lead_note(m + 12, d * s16 * 0.95, "square", 0.09), t0 + s * s16)
                 elif p["sec"] > 0 and plan[b - p["ib"] - 1]["role"] in ("drop", "rocket") and False:
                     pass
-        elif role == "verse" and p["ib"] >= 4 and not p["build"]:
+        elif role == "verse" and not p["build"]:
+            # la melodia si riconosce già in strofa: campanella + pluck, più piano del drop
             for (s, d, m) in hk:
-                place(S["lead"], st(bell(m, d * s16 * 1.6, 0.16), 0.15), t0 + s * s16)
+                place(S["lead"], st(bell(m, d * s16 * 1.6, 0.17), 0.15), t0 + s * s16)
+                place(S["lead"], st(pluck(m - 12, d * s16 * 0.9, 2600, 0.1), -0.2), t0 + s * s16)
+        elif role == "intro" and p["ib"] >= 4:
+            # anticipo: le prime battute del tema, lontane
+            for (s, d, m) in sp["hook"][p["ib"] - 4]:
+                place(S["lead"], st(bell(m, d * s16 * 1.4, 0.1), 0.2), t0 + s * s16)
         elif role == "bridge":
             for (s, d, m) in hk:
                 place(S["lead"], st(bell(m + 12, d * s16 * 1.6, 0.13), -0.1), t0 + s * s16)

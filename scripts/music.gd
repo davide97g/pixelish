@@ -35,6 +35,8 @@ func _ready() -> void:
 	_lp.cutoff_hz = 20000.0
 	_lp.resonance = 0.6
 	AudioServer.add_bus_effect(_bus, _lp)
+	if not (G.args.has("off") and "spec" in str(G.args["off"])):
+		_spectrum_setup()
 	player = AudioStreamPlayer.new()
 	player.bus = "Music"
 	add_child(player)
@@ -123,3 +125,31 @@ func _apply() -> void:
 	var vol := G.music_vol * master
 	for i in STEMS.size():
 		sync.set_sync_stream_volume(i, linear_to_db(maxf(0.0001, cur[i] * vol)))
+
+
+# --- Spettro (per l'equalizzatore dello sfondo) ---------------------------------------------------------------
+var _spec: AudioEffectSpectrumAnalyzerInstance
+var _bands := PackedFloat32Array()
+
+
+func _spectrum_setup() -> void:
+	var an := AudioEffectSpectrumAnalyzer.new()
+	an.buffer_length = 0.1
+	an.fft_size = AudioEffectSpectrumAnalyzer.FFT_SIZE_1024
+	AudioServer.add_bus_effect(_bus, an)
+	_spec = AudioServer.get_bus_effect_instance(_bus, AudioServer.get_bus_effect_count(_bus) - 1) as AudioEffectSpectrumAnalyzerInstance
+	_bands.resize(16)
+
+
+## 16 bande da 50 Hz a 12 kHz (scala logaritmica), 0..1, con caduta morbida.
+func bands(delta: float) -> PackedFloat32Array:
+	if _spec == null:
+		return _bands
+	var lo := 50.0
+	for i in 16:
+		var hi := 50.0 * pow(240.0, float(i + 1) / 16.0)
+		var m := _spec.get_magnitude_for_frequency_range(lo, hi).length()
+		var v := clampf((linear_to_db(m) + 62.0) / 52.0, 0.0, 1.0)
+		_bands[i] = maxf(v, _bands[i] - delta * 2.2)
+		lo = hi
+	return _bands

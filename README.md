@@ -19,8 +19,10 @@ si salta a tempo. Livelli, musica, grafica e nomi originali. Godot 4.7, GDScript
   3. Turbo Arcobaleno (160 bpm, difficile): razzo a gravità rovesciata, blocchi arcobaleno.
 - **Un brano per livello, scritto sul livello**: lungo quanto il livello e diviso nelle stesse sezioni, battuta
   per battuta. Intro, strofa, salita (rullata, riser, la cassa che si ferma) e DROP proprio dove arriva il razzo o
-  la parte più dura, finale con l'accordo sul traguardo. Pixel Pop è dance tamarra in Fa (128), Gelato al Neon
-  trance epica in La minore (140), Turbo Arcobaleno happy hardcore in Re con il piano rave (160). La pausa e la
+  la parte più dura, finale con l'accordo sul traguardo. Ogni brano rifà un classico di pubblico dominio:
+  Pixel Pop è Korobeiniki (canto popolare russo) in dance tamarra in Re minore (128), Gelato al Neon è Per Elisa
+  (Beethoven) in trance epica in La minore (140), Turbo Arcobaleno è l'Inno alla gioia (Beethoven) in happy hardcore
+  in Re con il piano rave (160). La melodia si sente già in strofa e si accenna nell'intro. La pausa e la
   morte chiudono un filtro "sott'acqua".
 - **Effetti a tempo**: atterrare sul battito fa partire un'onda di luce a terra e un anello (8 di fila: "A TEMPO
   x8"); il drop accende un lampo, un pugno di zoom e i raggi che girano dal sole; nei drop il cielo pompa sulla
@@ -53,11 +55,20 @@ si salta a tempo. Livelli, musica, grafica e nomi originali. Godot 4.7, GDScript
 - **Bot** (`scripts/bot.gd`): ogni 1/30 s cerca in profondità, clonando la fisica, una sequenza tieni/lascia che
   sopravviva per 16 colonne (e passi sulle monete). `tools/validate.gd` gli fa giocare tutti i livelli e registra i
   replay in `assets/demo/`, usati dal titolo e dalle catture.
-- **Grafica** (`scripts/game.gd`, `scripts/art.gd`): stile adesivo al neon, ogni sprite è un SVG scritto nel codice
-  (contorno scuro spesso, bordo al neon, gradiente, riflesso) rasterizzato ad alta risoluzione con le mipmap. Sette
-  personaggi originali, uno per skin; blocchi, punte, bolle, molle, monete e razzo. Sfondo di notte: stelle, sole
-  synthwave a righe, montagne e città al neon in parallasse, quadrati al neon che girano a tempo. Interfaccia scura
-  col bordo al neon, font Lilita One. Foglio di controllo: `godot --headless --path . --script tools/art_sheet.gd`.
+- **Grafica** (`scripts/game.gd`, `scripts/level_view.gd`, `scripts/art.gd`, `shaders/`): stile adesivo al neon,
+  sprite SVG scritti nel codice e rasterizzati ad alta risoluzione. Quasi niente si ridisegna in GDScript:
+  - **sfondo** in un solo shader (`shaders/sky.gdshader`) disegnato a 960x540 fissi in un SubViewport e ingrandito:
+    cielo, nebulosa, stelle, sole synthwave, raggi sul drop, montagne al neon, città con le finestre che si accendono e
+    un **equalizzatore** sulla musica vera (`AudioEffectSpectrumAnalyzer` sul bus Music, `Music.bands()`);
+  - **pavimento e soffitti**: griglia synthwave in prospettiva che scorre con la camera (`shaders/floor.gdshader`);
+  - **livello** costruito una volta come sprite di un atlante (`LevelView`): i blocchi attaccati sono una forma sola
+    (16 varianti per i vicini, neon solo sui lati scoperti), con un bagliore sfocato additivo dietro; il neon si accende
+    sulla cassa e un'onda di luce corre lungo il livello (`shaders/world.gdshader`, uniform globali `beat`, `drop`,
+    `mtime`);
+  - **vita**: scia a nastro, alone del pixel, polvere quando corre, fiamme del razzo, il pixel che va in 16 pezzi
+    alla morte, portali con anelli che girano, scintille sulle monete, linee di velocità nel razzo e nei drop, vignetta.
+  - Il tempo di gioco segue la musica (piccole correzioni verso `Music.position()`), il disegno interpola la fisica.
+  - Prestazioni: `?perf` stampa i ms per funzione, `?off=sky,spec,glow,trail,view,floor` spegne quei pezzi.
 - **Musica** generata da `tools/music.py` (numpy + scipy, niente campioni, 44,1 kHz stereo): supersaw, basso in
   levare, piano rave, campanelle, cassa (distorta nel turbo), rullate, riser, impatti e piatti, riverbero e delay
   ping-pong, sidechain. Le sezioni le legge da `scripts/levels.gd`: se cambi un livello, rigenera la musica. In gioco

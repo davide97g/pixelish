@@ -49,3 +49,18 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.07, 0.03, 0.15, 1)
 2d/snap/snap_2d_transforms_to_pixel=false
+
+[shader_globals]
+
+beat={
+"type": "float",
+"value": 0.0
+}
+drop={
+"type": "float",
+"value": 0.0
+}
+mtime={
+"type": "float",
+"value": 0.0
+}

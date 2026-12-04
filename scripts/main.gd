@@ -169,7 +169,24 @@ func _unhandled_input(e: InputEvent) -> void:
 		ui._shift_level(1)
 
 
+var _perf := [0.0, 0.0, 0, 0.0]  # somma ms, max ms, fotogrammi, tempo
+
+
 func _process(delta: float) -> void:
+	if G.args.has("perf"):
+		var ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		_perf[0] += ms
+		_perf[1] = maxf(_perf[1], ms)
+		_perf[2] += 1
+		_perf[3] += delta
+		if _perf[3] >= 3.0:
+			var parts := []
+			for k in game.prof:
+				parts.append("%s %.2f" % [k, game.prof[k] / 1000.0 / _perf[2]])
+			game.prof.clear()
+			print("perf ms/frame: ", ", ".join(parts))
+			print("perf: cpu media %.2f ms, max %.2f ms, %d fps, oggetti %d" % [_perf[0] / _perf[2], _perf[1], int(_perf[2] / _perf[3]), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)])
+			_perf = [0.0, 0.0, 0, 0.0]
 	var playing := ui.screen == "hud" and not game.paused
 	game.hold = playing and (Input.is_action_pressed("jump") or _mouse or _touches.size() > 0)
 	_clock += delta

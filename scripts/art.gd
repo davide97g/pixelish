@@ -83,6 +83,142 @@ static func ground(c: Color, neon: Color) -> ImageTexture:
 	return svg(b)
 
 
+# --- Atlante del livello: blocchi uniti, punte, molle, e i loro bagliori ---------------------------------------
+## Blocco con i vicini (mask: 1 su, 2 destra, 4 giù, 8 sinistra pieni): i blocchi attaccati diventano una forma
+## sola, il bordo al neon corre solo sui lati scoperti e gli angoli si arrotondano solo dove servono.
+static func _tile_path(mask: int, inset: float) -> String:
+	var x0 := inset if not (mask & 8) else -12.0
+	var x1 := 64.0 - inset if not (mask & 2) else 76.0
+	var y0 := inset if not (mask & 1) else -12.0
+	var y1 := 64.0 - inset if not (mask & 4) else 76.0
+	var r := 9.0
+	var tl := r if not (mask & 1) and not (mask & 8) else 0.0
+	var tr := r if not (mask & 1) and not (mask & 2) else 0.0
+	var br := r if not (mask & 4) and not (mask & 2) else 0.0
+	var bl := r if not (mask & 4) and not (mask & 8) else 0.0
+	var d := "M%s %s " % [x0 + tl, y0]
+	d += "H%s Q%s %s %s %s " % [x1 - tr, x1, y0, x1, y0 + tr]
+	d += "V%s Q%s %s %s %s " % [y1 - br, x1, y1, x1 - br, y1]
+	d += "H%s Q%s %s %s %s " % [x0 + bl, x0, y1, x0, y1 - bl]
+	d += "V%s Q%s %s %s %s Z" % [y0 + tl, x0, y0, x0 + tl, y0]
+	return d
+
+
+static func block_tile_svg(c: Color, mask: int) -> String:
+	var dark := c.darkened(0.62)
+	var b := "<defs>%s</defs>" % grad("g", dark.lightened(0.18), c.darkened(0.84))
+	var path := _tile_path(mask, 3.0)
+	b += "<path d=\"%s\" fill=\"url(#g)\" stroke=\"%s\" stroke-width=\"6\"/>" % [path, OUT]
+	# trama interna: rombo al neon al centro di ogni casella (continua nei blocchi uniti)
+	b += "<path d=\"M32 18 L46 32 L32 46 L18 32 Z\" fill=\"%s\" fill-opacity=\"0.22\" stroke=\"%s\" stroke-opacity=\"0.6\" stroke-width=\"3\" stroke-linejoin=\"round\"/>" % [hx(c), hx(c)]
+	b += "<circle cx=\"32\" cy=\"32\" r=\"3.5\" fill=\"%s\"/>" % hx(c.lightened(0.45))
+	# alone interno lungo i lati scoperti, poi il neon pieno
+	b += "<path d=\"%s\" fill=\"none\" stroke=\"%s\" stroke-opacity=\"0.35\" stroke-width=\"14\"/>" % [_tile_path(mask, 6.0), hx(c)]
+	b += "<path d=\"%s\" fill=\"none\" stroke=\"%s\" stroke-width=\"6\"/>" % [_tile_path(mask, 6.0), hx(c)]
+	b += "<path d=\"%s\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\"0.55\" stroke-width=\"1.5\"/>" % _tile_path(mask, 6.0)
+	if not (mask & 1):
+		b += "<path d=\"M%s 13 H%s\" stroke=\"#ffffff\" stroke-opacity=\"0.75\" stroke-width=\"3\" stroke-linecap=\"round\"/>" % [18.0 if not (mask & 8) else 0.0, 32.0 if not (mask & 2) else 64.0]
+	return b
+
+
+## Solo le linee al neon (per il bagliore), su una tela larga il doppio con la casella al centro.
+static func _glow_svg(body: String) -> String:
+	return "<g transform=\"translate(32 32)\">%s</g>" % body
+
+
+static func spike_svg(c: Color) -> String:
+	var b := "<defs>%s</defs>" % grad("g", c.lightened(0.2), c.darkened(0.35))
+	b += "<path d=\"M5 61 L32 4 L59 61 Z\" fill=\"url(#g)\" stroke=\"%s\" stroke-width=\"5\" stroke-linejoin=\"round\"/>" % OUT
+	b += "<path d=\"M32 15 L17 49\" stroke=\"#ffffff\" stroke-opacity=\"0.85\" stroke-width=\"4\" stroke-linecap=\"round\"/>"
+	b += "<path d=\"M12 55 H52\" stroke=\"%s\" stroke-width=\"4\" stroke-linecap=\"round\"/>" % hx(c.darkened(0.45))
+	return b
+
+
+static func pad_svg(c: Color) -> String:
+	var b := "<defs>%s</defs>" % grad("g", c.lightened(0.15), c.darkened(0.3))
+	b += "<path d=\"M6 60 Q6 38 32 38 Q58 38 58 60 Z\" fill=\"url(#g)\" stroke=\"%s\" stroke-width=\"5\" stroke-linejoin=\"round\"/>" % OUT
+	b += "<path d=\"M17 50 Q22 44 30 44\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>"
+	return b
+
+
+static func _img(body: String, w: int, h: int, scale: float, margin := 0) -> Image:
+	var src := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"%d %d %d %d\">%s</svg>" % [w + margin * 2, h + margin * 2, -margin, -margin, w + margin * 2, h + margin * 2, body]
+	var img := Image.new()
+	if img.load_svg_from_string(src, scale) != OK:
+		img = Image.create(int((w + margin * 2) * scale), int((h + margin * 2) * scale), false, Image.FORMAT_RGBA8)
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+## Sfoca rimpicciolendo e riingrandendo (niente filtri: veloce anche sul web).
+static func _blur(img: Image, k: int) -> Image:
+	var w := img.get_width()
+	var h := img.get_height()
+	var b := img.duplicate() as Image
+	b.resize(maxi(1, w / k), maxi(1, h / k), Image.INTERPOLATE_BILINEAR)
+	b.resize(w, h, Image.INTERPOLATE_CUBIC)
+	b.resize(maxi(1, w / 2), maxi(1, h / 2), Image.INTERPOLATE_BILINEAR)
+	b.resize(w, h, Image.INTERPOLATE_BILINEAR)
+	return b
+
+
+const TILE := 192   # una casella nell'atlante (64 unità SVG x 3)
+const PADT := 15   # margine (5 unità SVG): il disegno ci sborda, niente righe tra le caselle unite
+const GT := 128     # bagliore: due caselle (128 unità SVG x 1)
+
+## Atlante del livello: {tex, glow, rect: {chiave: Rect2}, grect: {chiave: Rect2}}. Chiavi: b0..b15, spike, pad.
+static func level_atlas(block_c: Color, spike_c: Color, pad_c: Color) -> Dictionary:
+	var keys: Array = []
+	var bodies := {}
+	var glows := {}
+	for m in 16:
+		keys.append("b%d" % m)
+		bodies["b%d" % m] = block_tile_svg(block_c, m)
+		glows["b%d" % m] = "<path d=\"%s\" fill=\"none\" stroke=\"%s\" stroke-width=\"9\"/>" % [_tile_path(m, 4.0), hx(block_c)]
+	keys.append("spike")
+	bodies["spike"] = spike_svg(spike_c)
+	glows["spike"] = "<path d=\"M5 61 L32 4 L59 61 Z\" fill=\"%s\" stroke=\"%s\" stroke-width=\"8\" stroke-linejoin=\"round\"/>" % [hx(spike_c), hx(spike_c)]
+	keys.append("pad")
+	bodies["pad"] = pad_svg(pad_c)
+	glows["pad"] = "<path d=\"M6 60 Q6 38 32 38 Q58 38 58 60 Z\" fill=\"%s\"/>" % hx(pad_c)
+	var cols := 5
+	var rows := int(ceil(keys.size() / float(cols)))
+	var stride := TILE + PADT * 2
+	var atlas := Image.create(cols * stride, rows * stride, false, Image.FORMAT_RGBA8)
+	var gstride := GT + 8
+	var gatlas := Image.create(cols * gstride, rows * gstride, false, Image.FORMAT_RGBA8)
+	var rect := {}
+	var grect := {}
+	for i in keys.size():
+		var k: String = keys[i]
+		var cx := (i % cols)
+		var cy := (i / cols)
+		var img := _img(bodies[k], 64, 64, 3.0, 5)
+		atlas.blit_rect(img, Rect2i(0, 0, TILE + PADT * 2, TILE + PADT * 2), Vector2i(cx * stride, cy * stride))
+		rect[k] = Rect2(Vector2(cx * stride + PADT, cy * stride + PADT), Vector2(TILE, TILE))
+		var g := _blur(_img(_glow_svg(glows[k]), 128, 128, 1.0), 8)
+		var gat := Vector2i(cx * gstride + 4, cy * gstride + 4)
+		gatlas.blit_rect(g, Rect2i(0, 0, GT, GT), gat)
+		grect[k] = Rect2(gat, Vector2(GT, GT))
+	atlas.generate_mipmaps()
+	gatlas.generate_mipmaps()
+	return {"tex": ImageTexture.create_from_image(atlas), "glow": ImageTexture.create_from_image(gatlas), "rect": rect, "grect": grect}
+
+
+## Alone morbido rotondo (bianco, si colora con modulate): per eroe, bolle, monete, particelle additive.
+static func soft_dot(size := 64) -> ImageTexture:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var c := (size - 1) * 0.5
+	for y in size:
+		for x in size:
+			var d := Vector2(x - c, y - c).length() / c
+			var a := clampf(1.0 - d, 0.0, 1.0)
+			a = a * a * (3.0 - 2.0 * a)
+			img.set_pixel(x, y, Color(1, 1, 1, a * a))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
 # --- Il pixel (sette personaggi) -------------------------------------------------------------------------------
 static func _eye(cx: float, cy: float, r: float, look := Vector2(2.5, 0.0)) -> String:
 	var s := "<circle cx=\"%s\" cy=\"%s\" r=\"%s\" fill=\"#ffffff\" stroke=\"%s\" stroke-width=\"4\"/>" % [cx, cy, r, OUT]
